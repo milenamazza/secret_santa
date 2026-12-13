@@ -35,6 +35,7 @@ const legacyNicknames = [
   'Elfo espresso',
 ]
 interface DemoStore {
+  inviteCodes?: Record<string, string>
   events: SantaEvent[]
   members: Member[]
   wishlists: Record<string, Wishlist>
@@ -148,7 +149,9 @@ export function demoSnapshot(eventId?: string): Snapshot {
   const me = members.find((m) => m.id === store.viewerId) ?? null
   const assignment = (store.assignments[event?.id ?? ''] ?? []).find((a) => a.giverId === me?.id)
   const recipient = members.find((m) => m.id === assignment?.receiverId) ?? null
+  if (event) (store.inviteCodes ??= {})[event.id] ??= 'D3F0123456789ABCDEF0'
   return clone({
+    inviteCode: store.organizer && event ? store.inviteCodes?.[event.id] : undefined,
     events: store.events,
     event,
     members,
@@ -161,6 +164,8 @@ export function demoSnapshot(eventId?: string): Snapshot {
   })
 }
 export function demoAction(action: Action, payload: Record<string, unknown> = {}) {
+  if (action === 'join_event')
+    throw new Error('Nella demo i codici non sono reali. Collega il backend per partecipare.')
   const snapshot = demoSnapshot()
   const event = store.events.find((e) => e.id === store.currentEventId)
   const adminActions = [
@@ -173,6 +178,7 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
     'draw',
     'close_event',
     'mint_invite',
+    'rotate_code',
   ]
   if (adminActions.includes(action) && !store.organizer)
     throw new Error('Solo l’organizzatore può farlo.')
@@ -205,6 +211,14 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
     }
   } else {
     if (!event) throw new Error('Crea prima un evento.')
+    if (action === 'rotate_code') {
+      if (event.status !== 'preparation') throw new Error('Le iscrizioni sono chiuse.')
+      ;(store.inviteCodes ??= {})[event.id] = crypto
+        .randomUUID()
+        .replaceAll('-', '')
+        .slice(0, 20)
+        .toUpperCase()
+    }
     if (
       ['add_member', 'remove_member', 'add_exclusion', 'remove_exclusion', 'confirm'].includes(
         action,

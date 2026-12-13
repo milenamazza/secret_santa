@@ -14,7 +14,7 @@ Il codice e i dati sono distinti:
 
 ## Database
 
-Le tre migrazioni, i permessi e la funzione server sono già preparati. Le migrazioni si eseguono in ordine: la terza protegge gli account dei partecipanti già associati.
+Le quattro migrazioni, i permessi e la funzione server sono già preparati. La quarta aggiunge il codice condiviso senza cancellare account, wishlist o abbinamenti. Per il progetto esistente segui [l'aggiornamento](AGGIORNAMENTO_CODICE_CONDIVISO.md).
 
 Tutti accedono con email e password. Per le email di conferma e recupero dei cugini bisogna configurare anche l'invio SMTP nel progetto. I passaggi sono in [CONFIGURAZIONE.md](CONFIGURAZIONE.md).
 
@@ -22,7 +22,7 @@ Tutti accedono con email e password. Per le email di conferma e recupero dei cug
 
 1. Crea un repository GitHub vuoto, per esempio casa-degli-elfi.
 2. Collega il repository locale a quello remoto e invia i commit.
-3. Configura Supabase seguendo la guida: tutte e tre le migrazioni, Auth con password, email e funzione quick-function.
+3. Configura Supabase seguendo la guida: migrazioni, Auth con password, email e funzione quick-function.
 4. Nelle impostazioni GitHub Pages scegli **GitHub Actions**.
 5. Nelle variabili Actions configura VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY. Aggiungi VITE_TURNSTILE_SITE_KEY se lo usi.
 6. Aggiorna gli indirizzi in Supabase con il percorso pubblico definitivo.

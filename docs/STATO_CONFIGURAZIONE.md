@@ -11,9 +11,9 @@ Progetto Supabase: xwszbumyiiqvscdlyfbb.
 - La lettura dello snapshot senza login è respinta dal database.
 - La funzione è pubblicata come quick-function. L'endpoint risponde ed è stato verificato in sola lettura; il frontend usa ora questo nome.
 
-Le due variabili GitHub Actions sono state aggiunte dall'utente. Pages non è ancora attivo: il repository privato richiede un piano compatibile oppure il passaggio a pubblico.
+Le due variabili GitHub Actions sono state aggiunte dall'utente. L'utente ha selezionato GitHub Actions come sorgente di Pages; l'esito della pubblicazione non è ancora stato verificato.
 
-Prima della pubblicazione resta da eseguire nell'SQL Editor SOLO 202612130003_lock_claimed_invitations.sql. La correzione impedisce al creatore di scollegare un account già associato rigenerandone l'invito; è stata verificata localmente, ma non è ancora applicata al database remoto. Resoconto: SICUREZZA.md.
+L'utente ha già registrato due account. Il nuovo codice condiviso li conserva, insieme a partecipanti, wishlist ed estrazioni. Per attivarlo resta da eseguire SOLO 202612130004_event_codes.sql nell'SQL Editor, aggiornare il codice di quick-function e avviare la pubblicazione del sito. La 004 include la protezione degli account della 003, la cui esecuzione remota non è stata confermata: non occorre eseguirla separatamente. I passaggi sono in AGGIORNAMENTO_CODICE_CONDIVISO.md.
 
 Per aggiornare in seguito quick-function, il file unico per l'editor è docs/santa-da-incollare.ts, generato dai sorgenti con:
 

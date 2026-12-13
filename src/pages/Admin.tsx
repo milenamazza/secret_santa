@@ -115,7 +115,7 @@ export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
   const [memberName, setMemberName] = useState('')
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
-  const [dialog, setDialog] = useState<'draw' | 'settings' | 'close' | null>(null)
+  const [dialog, setDialog] = useState<'draw' | 'settings' | 'close' | 'code' | null>(null)
   const [removeId, setRemoveId] = useState<string | null>(null)
   const [invite, setInvite] = useState<{ name: string; url: string } | null>(null)
   if (!s.isOrganizer || !s.event)
@@ -186,6 +186,49 @@ export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
       </div>
       <div className="admin-columns simple-admin">
         <section className="panel participants-panel">
+          {preparation && (
+            <div className="event-invite-code">
+              <h2>Codice di invito</h2>
+              <p>
+                Invia a tutti lo stesso codice e il link del sito. Ognuno entra con il proprio
+                account.
+              </p>
+              {s.inviteCode ? (
+                <>
+                  <output className="shared-code" aria-label="Codice del Secret Santa">
+                    {s.inviteCode.match(/.{1,4}/g)?.join('-')}
+                  </output>
+                  <div className="code-actions">
+                    <button
+                      className="button primary"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            s.inviteCode!.match(/.{1,4}/g)!.join('-'),
+                          )
+                          notify('Codice copiato.')
+                        } catch {
+                          notify('Seleziona e copia il codice.', true)
+                        }
+                      }}
+                    >
+                      <Copy size={16} />
+                      Copia codice
+                    </button>
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => setDialog('code')}
+                    >
+                      Cambia codice
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="field-help">Aggiorna il database per attivare il codice condiviso.</p>
+              )}
+            </div>
+          )}
           <h2>Elfi e inviti</h2>
           {preparation && (
             <form className="add-member-form" onSubmit={addMember}>
@@ -242,9 +285,7 @@ export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
             ))}
           </div>
           {!s.members.length && (
-            <p className="muted list-empty">
-              Aggiungi gli elfi, poi inviali a registrarsi con il loro link.
-            </p>
+            <p className="muted list-empty">Condividi il codice: gli elfi si aggiungono da soli.</p>
           )}
           {!s.me && preparation && (
             <button
@@ -417,6 +458,28 @@ export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
               }}
             >
               Concludi
+            </button>
+          </div>
+        </Modal>
+      )}
+      {dialog === 'code' && (
+        <Modal title="Cambiare il codice?" onClose={() => setDialog(null)}>
+          <p>
+            Il vecchio codice smetterà di funzionare. Chi è già nel gruppo manterrà il proprio
+            posto.
+          </p>
+          <div className="modal-actions">
+            <button className="button secondary" onClick={() => setDialog(null)}>
+              Annulla
+            </button>
+            <button
+              className="button primary"
+              disabled={busy}
+              onClick={async () => {
+                if (await act('rotate_code', {}, 'Codice aggiornato.')) setDialog(null)
+              }}
+            >
+              Cambia codice
             </button>
           </div>
         </Modal>

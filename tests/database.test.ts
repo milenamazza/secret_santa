@@ -110,12 +110,33 @@ beforeAll(async () => {
     'insert into auth.users(id,is_anonymous,email_confirmed_at) values ($1,true,null),($2,false,null)',
     [anonymous, unverified],
   )
+  // Upgrade a populated event, including its completed draw, rather than only an empty schema.
+  const legacy = await fixture()
+  await asUser(guest)
+  await action('save_wishlist', {
+    eventId: legacy.eventId,
+    wishlist: { likes: 'Existing wishes', avoid: '', items: [] },
+  })
+  await draw(legacy.eventId)
+  await asUser(guest)
+  const beforeUpgrade = await snapshot(legacy.eventId)
+  await db.exec('reset role')
+  await db.exec(
+    await readFile(
+      new URL('../supabase/migrations/202612130004_event_codes.sql', import.meta.url),
+      'utf8',
+    ),
+  )
+  await asUser(guest)
+  expect(await snapshot(legacy.eventId)).toEqual(beforeUpgrade)
+  await asUser(owner)
+  expect((await snapshot(legacy.eventId)).inviteCode).toMatch(/^[0-9A-F]{20}$/)
 }, 60000)
 afterAll(async () => {
   await db?.close()
 })
 beforeEach(async () => {
-  await db.exec('reset role; truncate public.events cascade;')
+  await db.exec('reset role; truncate public.events, private.join_attempts cascade;')
 })
 
 describe('database authorization and invitations', () => {
@@ -130,6 +151,8 @@ describe('database authorization and invitations', () => {
       'public.exclusions',
       'private.assignments',
       'private.invitations',
+      'private.event_codes',
+      'private.join_attempts',
     ]) {
       await expect(db.query(`select * from ${table}`)).rejects.toThrow('permission denied')
     }
@@ -244,6 +267,126 @@ describe('database authorization and invitations', () => {
     await expect(action('redeem_invite', { tokenHash: 'e'.repeat(64) })).rejects.toThrow(
       'già associato',
     )
+  })
+})
+describe('shared event codes', () => {
+  it('lets an existing verified account join without recreating the account', async () => {
+    const { eventId } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode as string
+    expect(code).toMatch(/^[0-9A-F]{20}$/)
+    await asUser(outsider)
+    const result = await action('join_event', {
+      code: code.toLowerCase().match(/.{4}/g)!.join('-'),
+      name: 'Nuovo partecipante',
+    })
+    expect(result.eventId).toBe(eventId)
+    const joined = await snapshot(eventId)
+    expect(joined.me.name).toBe('Nuovo partecipante')
+    expect(joined.me.confirmed).toBe(true)
+    expect(joined.members).toHaveLength(4)
+    expect(joined).not.toHaveProperty('inviteCode')
+    const again = await action('join_event', { code, name: 'Different name' })
+    expect(again.eventId).toBe(eventId)
+    expect((await snapshot(eventId)).me.id).toBe(joined.me.id)
+    expect((await snapshot(eventId)).members).toHaveLength(4)
+  })
+  it('preserves the place and wishlist of accounts already in the group', async () => {
+    const { eventId, second } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode
+    await asUser(guest)
+    await action('save_wishlist', {
+      eventId,
+      wishlist: { likes: 'Keep my wishes', avoid: '', items: [] },
+    })
+    await action('join_event', { code, name: 'Changed by joining' })
+    const current = await snapshot(eventId)
+    expect(current.me.id).toBe(second)
+    expect(current.me.name).toBe('Secondo')
+    expect(current.wishlist.likes).toBe('Keep my wishes')
+    expect(current.members).toHaveLength(3)
+  })
+  it('rejects invalid codes, unverified accounts, and attempts to take an existing name', async () => {
+    const { eventId } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode
+    await unclaimedMember(eventId)
+    await asUser(outsider)
+    expect(await action('join_event', { code: '0'.repeat(20), name: 'New elf' })).toHaveProperty(
+      'error',
+    )
+    expect(await action('join_event', { code, name: ' nuovo elfo ' })).toHaveProperty('error')
+    await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
+    for (const id of [anonymous, unverified]) {
+      await asUser(id)
+      await expect(action('join_event', { code, name: 'New elf' })).rejects.toThrow(
+        'email verificata',
+      )
+    }
+  })
+  it('only lets the owner rotate the code without removing existing members', async () => {
+    const { eventId, second } = await fixture()
+    const old = (await snapshot(eventId)).inviteCode
+    await asUser(guest)
+    await expect(action('rotate_code', { eventId })).rejects.toThrow('creatore')
+    await expect(db.query('select * from private.event_codes')).rejects.toThrow('permission denied')
+    await asUser(owner)
+    await action('rotate_code', { eventId })
+    const code = (await snapshot(eventId)).inviteCode
+    expect(code).not.toBe(old)
+    await asUser(outsider)
+    expect(await action('join_event', { code: old, name: 'New elf' })).toHaveProperty('error')
+    expect((await action('join_event', { code, name: 'New elf' })).eventId).toBe(eventId)
+    await asUser(guest)
+    expect((await snapshot(eventId)).me.id).toBe(second)
+  })
+  it('closes enrollment after drawing while already joined accounts keep access', async () => {
+    const { eventId, second } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode
+    await draw(eventId)
+    await asUser(outsider)
+    expect(await action('join_event', { code, name: 'New elf' })).toHaveProperty('error')
+    await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
+    await asUser(guest)
+    expect((await action('join_event', { code, name: '' })).eventId).toBe(eventId)
+    expect((await snapshot(eventId)).me.id).toBe(second)
+    await asUser(owner)
+    await expect(action('rotate_code', { eventId })).rejects.toThrow('chiuse')
+  })
+  it('persists failed attempts and limits code guesses for verified accounts', async () => {
+    const { eventId } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode
+    await asUser(outsider)
+    for (let i = 0; i < 20; i++)
+      expect(await action('join_event', { code: 'bad', name: 'New elf' })).toHaveProperty('error')
+    expect((await action('join_event', { code, name: 'New elf' })).error).toContain('15 minuti')
+    await db.exec('reset role')
+    await db.query(
+      "update private.join_attempts set started_at=now()-interval '16 minutes' where user_id=$1",
+      [outsider],
+    )
+    await asUser(outsider)
+    expect((await action('join_event', { code, name: 'New elf' })).eventId).toBe(eventId)
+  })
+  it('rejects a draw planned before a new account joins the group', async () => {
+    const { eventId } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode
+    const input = await action('draw_input', { eventId })
+    await asUser(outsider)
+    await action('join_event', { code, name: 'New elf' })
+    await expect(
+      draw(eventId, drawAssignments(input.members, input.exclusions), input.revision),
+    ).rejects.toThrow('cambiato')
+  })
+  it('does not exceed the participant limit when people enroll by code', async () => {
+    const { eventId } = await fixture()
+    const code = (await snapshot(eventId)).inviteCode
+    await db.exec('reset role')
+    await db.query(
+      "insert into public.participants(event_id,name) select $1,'Spare ' || n from generate_series(1,77) n",
+      [eventId],
+    )
+    await asUser(outsider)
+    expect((await action('join_event', { code, name: 'New elf' })).error).toContain('80 elfi')
+    await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
   })
 })
 describe('secret draw and wishlist privacy', () => {

@@ -4,6 +4,7 @@ const app = 'http://127.0.0.1:5175/'
 const api = 'http://127.0.0.1:54321'
 const userId = 'efaccd84-55c8-4a56-b119-01554bdf205e'
 const eventId = '7d2ef40d-ebfe-45c1-bc36-9339de8d05a7'
+const sharedCode = 'ABCD1234EFAB567890AB'
 const user = {
   id: userId,
   email: 'elfo@example.test',
@@ -80,6 +81,9 @@ async function backend(page: Page) {
     passwordUpdated: false,
     recoverySent: false,
     signups: 0,
+    codeJoins: 0,
+    organizer: false,
+    code: sharedCode,
     unexpected: [] as string[],
   }
   await page.route(api + '/**', async (route) => {
@@ -132,8 +136,29 @@ async function backend(page: Page) {
       return reply(user)
     }
     if (url.pathname === '/rest/v1/rpc/santa_snapshot')
-      return reply(state.joined ? family() : blank)
+      return reply(
+        state.joined
+          ? {
+              ...family(),
+              isOrganizer: state.organizer,
+              ...(state.organizer ? { inviteCode: state.code } : {}),
+            }
+          : blank,
+      )
     if (url.pathname === '/functions/v1/quick-function') {
+      if (body?.action === 'join_event') {
+        if (body.payload.code.replace(/[-\s]/g, '').toUpperCase() !== state.code)
+          return reply({ error: 'Codice non valido o iscrizioni chiuse.' })
+        expect(body.payload.name).toBe('Elfo di prova')
+        state.joined = true
+        state.codeJoins++
+        return reply({ eventId })
+      }
+      if (body?.action === 'rotate_code') {
+        expect(state.organizer).toBe(true)
+        state.code = '0123456789ABCDEF0123'
+        return reply({ eventId })
+      }
       expect(body?.action).toBe('redeem_invite')
       expect(body?.payload?.token).toBe('a'.repeat(64))
       state.joined = true
@@ -212,6 +237,63 @@ test('real account client: registration, recovery link and new password', async 
   await page.getByRole('button', { name: 'Salva password', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Profilo', exact: true })).toBeVisible()
   expect(state.passwordUpdated).toBe(true)
+  expect(state.unexpected).toEqual([])
+})
+
+test('shared code enrolls an existing account and keeps membership on later logins', async ({
+  page,
+}) => {
+  const state = await backend(page)
+  await page.goto(app)
+  await login(page)
+  await page.getByLabel('Codice di invito', { exact: true }).fill('WRONG')
+  await page.getByLabel('Il tuo nome nel gruppo', { exact: true }).fill('Elfo di prova')
+  await page.getByRole('button', { name: 'Entra nel Secret Santa', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Codice non valido')
+  await page
+    .getByLabel('Codice di invito', { exact: true })
+    .fill(sharedCode.match(/.{4}/g)!.join('-').toLowerCase())
+  await page.getByRole('button', { name: 'Entra nel Secret Santa', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Natale 2026', exact: true })).toBeVisible()
+  await expect(page.getByLabel('Codice del Secret Santa')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Natale 2026', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Esci', exact: true }).click()
+  await login(page)
+  await expect(page.getByRole('heading', { name: 'Natale 2026', exact: true })).toBeVisible()
+  expect(state.codeJoins).toBe(1)
+  await page.getByRole('button', { name: 'Ho un codice', exact: true }).click()
+  await page.getByLabel('Codice di invito', { exact: true }).fill(sharedCode)
+  await page.getByLabel('Il tuo nome nel gruppo', { exact: true }).fill('Elfo di prova')
+  await page.getByRole('button', { name: 'Entra nel Secret Santa', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.elf-card')).toHaveCount(1)
+  expect(state.unexpected).toEqual([])
+})
+
+test('creator sees and rotates the shared code on mobile', async ({ page }) => {
+  const state = await backend(page)
+  state.joined = true
+  state.organizer = true
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(app)
+  await login(page)
+  await page.getByRole('navigation').getByRole('button', { name: 'Organizza', exact: true }).click()
+  await expect(page.getByLabel('Codice del Secret Santa')).toHaveText(
+    sharedCode.match(/.{4}/g)!.join('-'),
+  )
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  )
+  await page.getByRole('button', { name: 'Cambia codice', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cambia codice', exact: true }).click()
+  await expect(page.getByLabel('Codice del Secret Santa')).toHaveText(
+    state.code.match(/.{4}/g)!.join('-'),
+  )
+  await page.getByRole('button', { name: 'Ho un codice', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Entra con un codice', exact: true }),
+  ).toBeVisible()
   expect(state.unexpected).toEqual([])
 })
 

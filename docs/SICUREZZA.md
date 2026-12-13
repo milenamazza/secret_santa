@@ -1,5 +1,15 @@
 # Verifica del 13 dicembre 2026
 
+## Aggiornamento: codice condiviso
+
+È disponibile la migrazione `202612130004_event_codes.sql`, che include la protezione della 003 e aggiunge l'iscrizione tramite codice per evento. Chi ha già applicato 001 e 002 può eseguire direttamente 004, anche se non ha eseguito 003. I passaggi correnti sono in [AGGIORNAMENTO_CODICE_CONDIVISO.md](AGGIORNAMENTO_CODICE_CONDIVISO.md).
+
+I codici sono casuali, conservati in una tabella privata e mostrati soltanto al creatore tramite lo snapshot autorizzato. Chi riceve il codice può iscrivere il proprio account verificato finché l'evento è in preparazione; non può acquisire il posto di una persona già presente. I tentativi sono limitati a 20 per account ogni 15 minuti, inclusi quelli falliti. Il creatore può sostituire il codice senza revocare l'accesso a chi è già iscritto.
+
+L'aggiornamento è stato provato su un evento popolato con account, wishlist e un'estrazione già conclusa: i dati e l'accesso del partecipante restano invariati. Sono passati anche i test nel browser per ingresso con codice, accessi successivi e gestione del codice da telefono. La configurazione remota richiede ancora l'applicazione della 004 e l'aggiornamento della funzione Edge.
+
+Il resoconto seguente descrive la revisione precedente all'aggiunta del codice condiviso; la correzione della 003 è mantenuta anche nella 004.
+
 ## Esito e correzione da applicare
 
 Non sono state trovate chiavi segrete o password reali nei file e nelle versioni Git locali controllate. È stato invece riprodotto un problema di autorizzazione nella rigenerazione degli inviti, corretto dalla migrazione `202612130003_lock_claimed_invitations.sql`.

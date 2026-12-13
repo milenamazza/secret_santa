@@ -35,6 +35,7 @@ export interface Exclusion {
   receiverId: string
 }
 export interface Snapshot {
+  inviteCode?: string | null
   events: SantaEvent[]
   event: SantaEvent | null
   members: Member[]
@@ -71,3 +72,5 @@ export type Action =
   | 'close_event'
   | 'mint_invite'
   | 'redeem_invite'
+  | 'join_event'
+  | 'rotate_code'

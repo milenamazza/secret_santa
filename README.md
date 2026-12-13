@@ -26,9 +26,9 @@ Gli elfi non hanno più una pagina separata. Il menu è sempre visibile, anche s
 
 Tutti usano **email e password**, senza Google. L'account permette di rientrare da un altro browser o dispositivo e dispone di recupero password.
 
-Il creatore aggiunge un elfo e genera il suo invito. Chi riceve il link accede o si registra, poi accetta: il posto viene associato all'account e, prima dell'estrazione, la partecipazione viene confermata nella stessa transazione. Per gli ingressi successivi bastano le credenziali.
+Il creatore trova un **codice condiviso** in Organizza e invia a tutti lo stesso codice e il link del sito. Chi entra accede o si registra, inserisce il codice e il proprio nome: viene aggiunto al gruppo e confermato. Per gli ingressi successivi bastano le credenziali. Il creatore può cambiare il codice; chi è già nel gruppo conserva il proprio posto. Le nuove iscrizioni si chiudono con l'estrazione.
 
-Il link di invito è monouso e scade dopo sette giorni. Un nuovo link sostituisce il precedente finché il posto non è associato a un account. La password dimenticata si recupera dalla schermata di accesso; non occorre rigenerare un invito.
+I vecchi inviti personali restano compatibili. Il codice non permette di prendere il posto di una persona già presente. I nomi preparati a mano senza account si possono rimuovere prima dell'estrazione per consentire l'iscrizione autonoma. La password dimenticata si recupera dalla schermata di accesso; non occorre un nuovo codice.
 
 ## Coppie escluse
 
@@ -38,7 +38,7 @@ Il backend verifica il ruolo del creatore, non soltanto l'interfaccia. Dopo l'es
 
 ## Database e pubblicazione
 
-La guida aggiornata è [CONFIGURAZIONE.md](docs/CONFIGURAZIONE.md). Su un progetto nuovo si applicano **entrambe le migrazioni**, nell'ordine dei nomi. Se la prima è già stata applicata, si aggiunge solo la seconda.
+La guida aggiornata è [CONFIGURAZIONE.md](docs/CONFIGURAZIONE.md). Su un progetto nuovo si applicano le migrazioni nell'ordine dei nomi. Per il progetto già configurato segui [l'aggiornamento al codice condiviso](docs/AGGIORNAMENTO_CODICE_CONDIVISO.md).
 
 Il frontend usa soltanto URL e chiave pubblicabile. La chiave server non va mai nelle variabili VITE o nel repository. La migrazione aggiuntiva sostituisce gli accessi anonimi con account verificati e conserva i precedenti controlli sui dati.
 
@@ -53,7 +53,7 @@ npm.cmd run test:browser
 npm.cmd run build
 ```
 
-I test SQL applicano entrambe le migrazioni a PostgreSQL incorporato PGlite e verificano permessi, isolamento degli eventi, inviti, esclusioni e transazioni. Non richiedono Docker.
+I test SQL applicano le migrazioni a PostgreSQL incorporato PGlite e verificano permessi, isolamento degli eventi, codici condivisi, inviti, esclusioni e transazioni. L'aggiornamento viene provato anche su un evento popolato con wishlist e abbinamenti già estratti. Non richiedono Docker.
 
 I test browser verificano la demo e il client di autenticazione reale contro API di test simulate. Usano due server locali: 5173 per la demo e 5175 per il client con backend di test. Non creano account esterni né inviano email. Su Windows si usa Edge; in CI Chromium.
 

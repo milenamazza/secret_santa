@@ -17,8 +17,9 @@ Su un progetto nuovo, esegui nell'SQL Editor i file seguenti, in quest'ordine:
 1. supabase/migrations/202612130001_initial.sql
 2. supabase/migrations/202612130002_password_accounts.sql
 3. supabase/migrations/202612130003_lock_claimed_invitations.sql
+4. supabase/migrations/202612130004_event_codes.sql
 
-Eseguili una sola volta. Se hai già applicato i primi due file, esegui solo il terzo: blocca la rigenerazione degli inviti per gli account già associati. Chi ha già accettato usa accesso o recupero password.
+Eseguili una sola volta. Su un progetto che ha già le prime due migrazioni puoi applicare direttamente la quarta: include anche la protezione degli account prevista dalla terza. Se hai già applicato la terza, esegui soltanto la quarta. Segui [l'aggiornamento al codice condiviso](AGGIORNAMENTO_CODICE_CONDIVISO.md).
 
 Con una CLI Supabase collegata, puoi invece gestire lo storico ed esaminare le modifiche remote prima di applicarle:
 
@@ -83,7 +84,7 @@ VITE_TURNSTILE_SITE_KEY=
 
 Riavvia il server locale. La demo scompare e il sito mostra l'accesso reale. Registrati, conferma l'email e crea il primo Secret Santa.
 
-Il creatore vede **Organizza**: aggiunge gli elfi, genera gli inviti e imposta le coppie escluse. Gli invitati accedono con il proprio account e accettano il link una volta; per tornare usano email e password, anche da altri dispositivi.
+Il creatore vede **Organizza**: copia il codice condiviso, gestisce gli elfi e imposta le coppie escluse. Gli invitati accedono con il proprio account e inseriscono codice e nome una volta; per tornare usano email e password, anche da altri dispositivi. I vecchi link personali restano compatibili.
 
 ## 5. Verifica prima dell'uso reale
 

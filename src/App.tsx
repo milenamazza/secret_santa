@@ -6,6 +6,7 @@ import {
   FlaskConical,
   Gift,
   Home,
+  KeyRound,
   LogOut,
   Plus,
   Settings2,
@@ -23,6 +24,7 @@ import { ElfAvatar } from './components/Artwork'
 import { Music } from './components/Music'
 import { Modal } from './components/Modal'
 import { AuthPanel, PasswordForm } from './components/Auth'
+import { JoinEventForm } from './components/JoinEvent'
 import { Village } from './pages/Village'
 import { Gift as GiftPage } from './pages/Gift'
 import { Profile } from './pages/Profile'
@@ -62,6 +64,7 @@ export function App() {
   const [demoRole, setDemoRole] = useState(snapshot.isOrganizer)
   const [previewLogin, setPreviewLogin] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
+  const [joinOpen, setJoinOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [recovery, setRecovery] = useState(recoveryPending)
   const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null)
@@ -366,6 +369,10 @@ export function App() {
                 Nuovo Secret Santa
               </button>
             )}
+            <button className="button secondary full join-santa" onClick={() => setJoinOpen(true)}>
+              <KeyRound size={16} />
+              Ho un codice
+            </button>
             <div className="sidebar-bottom">
               <span className="quiet-year">
                 Natale {snapshot.event?.year || new Date().getFullYear()}
@@ -426,6 +433,13 @@ export function App() {
                   </button>
                 )}
                 <Music compact />
+                <button
+                  className="icon-button mobile-create"
+                  aria-label="Ho un codice"
+                  onClick={() => setJoinOpen(true)}
+                >
+                  <KeyRound size={20} />
+                </button>
                 <ElfAvatar variant={snapshot.me?.avatar || 0} size={32} />
                 <button
                   className={demo ? 'button secondary compact-account' : 'icon-button'}
@@ -457,7 +471,8 @@ export function App() {
                 <div className="empty-state">
                   <TreePine size={40} />
                   <h1>Il tuo Secret Santa</h1>
-                  <p>Crea un evento o apri il link ricevuto per partecipare.</p>
+                  <p>Inserisci il codice ricevuto per partecipare.</p>
+                  <JoinEventForm />
                   {canCreate && (
                     <button className="button primary" onClick={() => setCreateOpen(true)}>
                       <Plus size={17} />
@@ -557,6 +572,11 @@ export function App() {
               navigate('admin')
             }}
           />
+        </Modal>
+      )}
+      {joinOpen && (
+        <Modal title="Entra con un codice" onClose={() => setJoinOpen(false)}>
+          <JoinEventForm onDone={() => setJoinOpen(false)} />
         </Modal>
       )}
       {passwordOpen && (

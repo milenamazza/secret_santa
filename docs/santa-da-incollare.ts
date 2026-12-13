@@ -106,6 +106,8 @@ const allowed = new Set([
   'close_event',
   'mint_invite',
   'redeem_invite',
+  'join_event',
+  'rotate_code',
 ])
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
