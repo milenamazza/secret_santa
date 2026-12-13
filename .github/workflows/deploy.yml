@@ -1,6 +1,8 @@
 name: Pubblica Casa degli Elfi
-# A deliberate manual release. CI verifies every push separately.
+# Publish main after the build and tests pass; manual releases remain available.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

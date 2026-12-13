@@ -29,6 +29,8 @@ Tutti accedono con email e password. Per le email di conferma e recupero dei cug
 7. Esegui il workflow **Pubblica Casa degli Elfi**, già preparato.
 8. Prova un evento con tre account fittizi prima di invitare i cugini.
 
+Dopo la configurazione iniziale, i nuovi commit inviati su main avviano automaticamente la pubblicazione, che include controlli TypeScript e test. Run workflow rimane disponibile per una pubblicazione manuale.
+
 Con GitHub Free, Pages richiede un repository pubblico; per un repository privato verifica il piano. I dati della famiglia restano in Supabase e non vanno nel repository. [Condizioni GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
 L'URL sarà del tipo https://TUO_UTENTE.github.io/casa-degli-elfi/. Il dominio personalizzato è facoltativo.
