@@ -145,6 +145,23 @@ test('new campaign and location settings persist', async ({ page }) => {
   await expect(page.locator('.event-note')).toHaveText('Portate il regalo.')
 })
 
+test('creator can delete the final demo event and the deletion persists on reload', async ({
+  page,
+}) => {
+  await page.goto('/#/admin')
+  await page.getByRole('button', { name: 'Impostazioni', exact: true }).click()
+  await page.getByRole('button', { name: 'Elimina Secret Santa', exact: true }).click()
+  await page.getByLabel('Nome del Secret Santa da eliminare').fill('Il Natale dei cugini')
+  await page.getByRole('button', { name: 'Elimina definitivamente', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Il tuo Secret Santa', exact: true }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { name: 'Il tuo Secret Santa', exact: true }),
+  ).toBeVisible()
+})
+
 test('email password screen is previewable without storing credentials in demo', async ({
   page,
 }) => {

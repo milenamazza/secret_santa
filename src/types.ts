@@ -74,3 +74,4 @@ export type Action =
   | 'redeem_invite'
   | 'join_event'
   | 'rotate_code'
+  | 'delete_event'

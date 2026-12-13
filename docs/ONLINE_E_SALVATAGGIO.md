@@ -14,7 +14,7 @@ Il codice e i dati sono distinti:
 
 ## Database
 
-Le quattro migrazioni, i permessi e la funzione server sono già preparati. La quarta aggiunge il codice condiviso senza cancellare account, wishlist o abbinamenti. Per il progetto esistente segui [l'aggiornamento](AGGIORNAMENTO_CODICE_CONDIVISO.md).
+Le cinque migrazioni, i permessi e la funzione server sono già preparati. La quarta aggiunge il codice condiviso senza cancellare account, wishlist o abbinamenti; la quinta abilita il comando di eliminazione per il creatore. Per il progetto esistente segui [l'aggiornamento](AGGIORNAMENTO_CODICE_CONDIVISO.md).
 
 Tutti accedono con email e password. Per le email di conferma e recupero dei cugini bisogna configurare anche l'invio SMTP nel progetto. I passaggi sono in [CONFIGURAZIONE.md](CONFIGURAZIONE.md).
 

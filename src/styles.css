@@ -12,6 +12,16 @@
 .join-santa {
   margin-top: 10px;
 }
+.delete-event-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e8e2d8;
+}
+.delete-event-section > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .event-invite-code {
   padding-bottom: 24px;
   margin-bottom: 24px;

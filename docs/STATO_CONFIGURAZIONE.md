@@ -15,6 +15,8 @@ Le due variabili GitHub Actions sono state aggiunte dall'utente. L'utente ha sel
 
 L'utente ha già registrato due account. Il nuovo codice condiviso li conserva, insieme a partecipanti, wishlist ed estrazioni. Per attivarlo resta da eseguire SOLO 202612130004_event_codes.sql nell'SQL Editor, aggiornare il codice di quick-function e avviare la pubblicazione del sito. La 004 include la protezione degli account della 003, la cui esecuzione remota non è stata confermata: non occorre eseguirla separatamente. I passaggi sono in AGGIORNAMENTO_CODICE_CONDIVISO.md.
 
+È pronta anche l'eliminazione delle campagne, riservata al creatore, con conferma del nome. Dopo 004 va eseguita 202612130005_delete_event.sql. Nessuno di questi file elimina eventi durante l'installazione. Non è confermata l'esecuzione remota di 004 o 005; aggiornamento della funzione Edge e pubblicazione possono essere effettuati una volta sola per entrambe le modifiche.
+
 Per aggiornare in seguito quick-function, il file unico per l'editor è docs/santa-da-incollare.ts, generato dai sorgenti con:
 
 ```text

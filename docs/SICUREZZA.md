@@ -1,5 +1,11 @@
 # Verifica del 13 dicembre 2026
 
+## Aggiornamento: eliminazione delle campagne
+
+La migrazione 005 aggiunge `santa_delete_event`, invocabile solo da un account verificato che sia il creatore dell'evento e che confermi il titolo esatto. La funzione blocca la riga dell'evento prima dei controlli e della cancellazione; le chiavi esterne eliminano i dati associati, senza cancellare account o altre campagne. La funzione Edge usa la sessione dell'utente, non la chiave amministrativa, per questa operazione.
+
+Sono stati verificati rifiuto di utenti estranei e partecipanti, conferma errata, eliminazione prima e dopo l'estrazione, pulizia dei dati e conservazione degli account e di un secondo evento. Le prove nel browser verificano conferma, annullamento, ritorno alla schermata iniziale e aggiornamento degli altri partecipanti alla successiva lettura. Non sono stati eliminati eventi reali.
+
 ## Aggiornamento: codice condiviso
 
 È disponibile la migrazione `202612130004_event_codes.sql`, che include la protezione della 003 e aggiunge l'iscrizione tramite codice per evento. Chi ha già applicato 001 e 002 può eseguire direttamente 004, anche se non ha eseguito 003. I passaggi correnti sono in [AGGIORNAMENTO_CODICE_CONDIVISO.md](AGGIORNAMENTO_CODICE_CONDIVISO.md).

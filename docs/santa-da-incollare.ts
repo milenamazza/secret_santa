@@ -108,6 +108,7 @@ const allowed = new Set([
   'redeem_invite',
   'join_event',
   'rotate_code',
+  'delete_event',
 ])
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
@@ -155,6 +156,14 @@ Deno.serve(async (request: Request) => {
     } = await userClient.auth.getUser(authorization.slice(7))
     if (authError || !user || user.is_anonymous)
       return reply({ error: 'Accedi con email e password.' }, 401)
+    if (action === 'delete_event') {
+      const { data, error } = await userClient.rpc('santa_delete_event', {
+        requested_event: payload.eventId,
+        confirmation: payload.confirmation,
+      })
+      if (error) throw error
+      return reply(data)
+    }
     if (action === 'draw') {
       const { data: input, error } = await userClient.rpc('santa_action', {
         operation: 'draw_input',

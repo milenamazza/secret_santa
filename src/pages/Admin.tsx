@@ -115,7 +115,10 @@ export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
   const [memberName, setMemberName] = useState('')
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
-  const [dialog, setDialog] = useState<'draw' | 'settings' | 'close' | 'code' | null>(null)
+  const [dialog, setDialog] = useState<'draw' | 'settings' | 'close' | 'code' | 'delete' | null>(
+    null,
+  )
+  const [deleteConfirmation, setDeleteConfirmation] = useState('')
   const [removeId, setRemoveId] = useState<string | null>(null)
   const [invite, setInvite] = useState<{ name: string; url: string } | null>(null)
   if (!s.isOrganizer || !s.event)
@@ -418,6 +421,68 @@ export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
       {dialog === 'settings' && (
         <Modal title="Impostazioni" onClose={() => setDialog(null)}>
           <EventForm key={event.id} event={event} onDone={() => setDialog(null)} />
+          <div className="delete-event-section">
+            <button
+              className="text-button danger-text"
+              disabled={busy}
+              onClick={() => {
+                setDeleteConfirmation('')
+                setDialog('delete')
+              }}
+            >
+              <Trash2 size={16} />
+              Elimina Secret Santa
+            </button>
+          </div>
+        </Modal>
+      )}
+      {dialog === 'delete' && (
+        <Modal title="Eliminare questo Secret Santa?" onClose={() => setDialog(null)}>
+          <p>
+            Verranno eliminati definitivamente partecipanti, wishlist, inviti e abbinamenti di
+            questo evento. Gli account resteranno validi.
+          </p>
+          <p>
+            Per confermare, scrivi <strong>{event.title}</strong>.
+          </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (deleteConfirmation !== event.title || busy) return
+              await act(
+                'delete_event',
+                { confirmation: deleteConfirmation },
+                'Secret Santa eliminato.',
+              )
+            }}
+          >
+            <label>
+              Nome del Secret Santa da eliminare
+              <input
+                value={deleteConfirmation}
+                onChange={(e) => setDeleteConfirmation(e.target.value)}
+                autoComplete="off"
+                required
+                maxLength={100}
+              />
+            </label>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="button secondary"
+                disabled={busy}
+                onClick={() => setDialog(null)}
+              >
+                Annulla
+              </button>
+              <button
+                className="button danger"
+                disabled={busy || deleteConfirmation !== event.title}
+              >
+                {busy ? 'Eliminazione…' : 'Elimina definitivamente'}
+              </button>
+            </div>
+          </form>
         </Modal>
       )}
       {dialog === 'draw' && (

@@ -84,6 +84,9 @@ async function backend(page: Page) {
     codeJoins: 0,
     organizer: false,
     code: sharedCode,
+    deleted: false,
+    deletions: 0,
+    snapshots: [] as (string | null)[],
     unexpected: [] as string[],
   }
   await page.route(api + '/**', async (route) => {
@@ -135,7 +138,12 @@ async function backend(page: Page) {
       }
       return reply(user)
     }
-    if (url.pathname === '/rest/v1/rpc/santa_snapshot')
+    if (url.pathname === '/rest/v1/rpc/santa_snapshot') {
+      state.snapshots.push(body?.requested_event ?? null)
+      if (state.deleted)
+        return body?.requested_event
+          ? reply({ code: 'P0001', message: 'Evento non disponibile per questo account.' }, 400)
+          : reply(blank)
       return reply(
         state.joined
           ? {
@@ -145,7 +153,15 @@ async function backend(page: Page) {
             }
           : blank,
       )
+    }
     if (url.pathname === '/functions/v1/quick-function') {
+      if (body?.action === 'delete_event') {
+        expect(state.organizer).toBe(true)
+        expect(body.payload.confirmation).toBe('Natale di prova')
+        state.deleted = true
+        state.deletions++
+        return reply({ deletedEventId: eventId })
+      }
       if (body?.action === 'join_event') {
         if (body.payload.code.replace(/[-\s]/g, '').toUpperCase() !== state.code)
           return reply({ error: 'Codice non valido o iscrizioni chiuse.' })
@@ -294,6 +310,62 @@ test('creator sees and rotates the shared code on mobile', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Entra con un codice', exact: true }),
   ).toBeVisible()
+  expect(state.unexpected).toEqual([])
+})
+
+test('creator confirms the event name before deleting and stays signed in', async ({ page }) => {
+  const state = await backend(page)
+  state.joined = true
+  state.organizer = true
+  await page.goto(app)
+  await login(page)
+  await page.getByRole('navigation').getByRole('button', { name: 'Organizza', exact: true }).click()
+  await page.getByRole('button', { name: 'Impostazioni', exact: true }).click()
+  await page.getByRole('button', { name: 'Elimina Secret Santa', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Elimina definitivamente', exact: true }),
+  ).toBeDisabled()
+  await page.getByLabel('Nome del Secret Santa da eliminare').fill('Wrong event')
+  await expect(
+    page.getByRole('button', { name: 'Elimina definitivamente', exact: true }),
+  ).toBeDisabled()
+  await page.getByRole('button', { name: 'Annulla', exact: true }).click()
+  expect(state.deletions).toBe(0)
+  await page.getByRole('button', { name: 'Impostazioni', exact: true }).click()
+  await page.getByRole('button', { name: 'Elimina Secret Santa', exact: true }).click()
+  await expect(page.getByLabel('Nome del Secret Santa da eliminare')).toHaveValue('')
+  await page.getByLabel('Nome del Secret Santa da eliminare').fill('Natale di prova')
+  await page.getByRole('button', { name: 'Elimina definitivamente', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Il tuo Secret Santa', exact: true }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Esci', exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: 'Organizza', exact: true }),
+  ).toHaveCount(0)
+  expect(state.snapshots.at(-1)).toBeNull()
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { name: 'Il tuo Secret Santa', exact: true }),
+  ).toBeVisible()
+  expect(state.logins).toBe(1)
+  expect(state.deletions).toBe(1)
+  expect(state.unexpected).toEqual([])
+})
+
+test('participants leave the deleted event when refreshing on another device', async ({ page }) => {
+  const state = await backend(page)
+  state.joined = true
+  await page.goto(app)
+  await login(page)
+  await expect(page.getByRole('heading', { name: 'Natale 2026', exact: true })).toBeVisible()
+  state.deleted = true
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(
+    page.getByRole('heading', { name: 'Il tuo Secret Santa', exact: true }),
+  ).toBeVisible()
+  expect(state.snapshots.slice(-2)).toEqual([eventId, null])
+  expect(state.deletions).toBe(0)
   expect(state.unexpected).toEqual([])
 })
 

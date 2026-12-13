@@ -7,7 +7,13 @@ export const supabase = backendConfigured ? createClient(url!, key!) : null
 
 export async function fetchSnapshot(eventId?: string): Promise<Snapshot> {
   if (!supabase) throw new Error('Backend non configurato.')
-  const { data, error } = await supabase.rpc('santa_snapshot', { requested_event: eventId || null })
+  let { data, error } = await supabase.rpc('santa_snapshot', { requested_event: eventId || null })
+  if (error?.code === 'P0001' && eventId) {
+    // The selected event may have been deleted, or access revoked, on another device.
+    const fallback = await supabase.rpc('santa_snapshot', { requested_event: null })
+    data = fallback.data
+    error = fallback.error
+  }
   if (error) throw new Error(error.message)
   return data as Snapshot
 }

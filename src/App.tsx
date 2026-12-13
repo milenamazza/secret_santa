@@ -186,8 +186,15 @@ export function App() {
         eventId.current = next.event?.id
       } else {
         result = await backendAction(action, { ...payload, eventId: eventId.current })
+        if (action === 'delete_event') {
+          snapshotVersion.current++
+          eventId.current = undefined
+          setSnapshot(emptySnapshot())
+          navigate('village')
+        }
         await refresh(result.eventId)
       }
+      if (demo && action === 'delete_event') navigate('village')
       if (success) notify(success)
       return result
     } catch (error) {

@@ -131,6 +131,13 @@ beforeAll(async () => {
   expect(await snapshot(legacy.eventId)).toEqual(beforeUpgrade)
   await asUser(owner)
   expect((await snapshot(legacy.eventId)).inviteCode).toMatch(/^[0-9A-F]{20}$/)
+  await db.exec('reset role')
+  await db.exec(
+    await readFile(
+      new URL('../supabase/migrations/202612130005_delete_event.sql', import.meta.url),
+      'utf8',
+    ),
+  )
 }, 60000)
 afterAll(async () => {
   await db?.close()
@@ -267,6 +274,79 @@ describe('database authorization and invitations', () => {
     await expect(action('redeem_invite', { tokenHash: 'e'.repeat(64) })).rejects.toThrow(
       'già associato',
     )
+  })
+})
+describe('creator-only event deletion', () => {
+  async function remove(eventId: string, confirmation: string) {
+    return db.query('select public.santa_delete_event($1,$2)', [eventId, confirmation])
+  }
+  it('rejects participants, outsiders, anonymous accounts and wrong confirmations', async () => {
+    const { eventId } = await fixture()
+    for (const id of [guest, outsider, anonymous, unverified]) {
+      await asUser(id)
+      await expect(remove(eventId, 'Natale test')).rejects.toThrow()
+    }
+    await asUser(null, 'anon')
+    await expect(remove(eventId, 'Natale test')).rejects.toThrow('permission denied')
+    await asUser(owner)
+    await expect(remove(eventId, '')).rejects.toThrow('nome esatto')
+    await expect(remove(eventId, 'Wrong name')).rejects.toThrow('nome esatto')
+    expect((await snapshot(eventId)).members).toHaveLength(3)
+  })
+  it('deletes only the selected event and retains accounts and another event', async () => {
+    const { eventId } = await fixture()
+    await action('save_wishlist', {
+      eventId,
+      wishlist: { likes: 'Delete this wish', avoid: '', items: [] },
+    })
+    const another = await action('create_event', {
+      title: 'Altro Natale',
+      year: 2027,
+      budget: 20,
+      date: '2027-12-25',
+      join: true,
+      name: 'Owner',
+    })
+    await remove(eventId, 'Natale test')
+    await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
+    expect((await snapshot()).event.id).toBe(another.eventId)
+    expect((await snapshot(another.eventId)).members).toHaveLength(1)
+    await db.exec('reset role')
+    expect(
+      (await db.query<{ n: number }>('select count(*)::integer n from auth.users')).rows[0].n,
+    ).toBe(6)
+    expect(
+      (await db.query<{ n: number }>('select count(*)::integer n from public.wishlists')).rows[0].n,
+    ).toBe(0)
+    await asUser(guest)
+    expect((await snapshot()).events).toEqual([])
+  })
+  it('also deletes drawn and closed events with all related data', async () => {
+    for (const close of [false, true]) {
+      const { eventId, me, second } = await fixture()
+      const code = (await snapshot(eventId)).inviteCode
+      await action('add_exclusion', { eventId, giverId: me, receiverId: second })
+      await draw(eventId)
+      await asUser(owner)
+      if (close) await action('close_event', { eventId })
+      await remove(eventId, 'Natale test')
+      expect((await snapshot()).events).toEqual([])
+      await db.exec('reset role')
+      for (const table of [
+        'public.participants',
+        'public.exclusions',
+        'public.wishlists',
+        'private.assignments',
+        'private.invitations',
+        'private.event_codes',
+      ]) {
+        expect(
+          (await db.query<{ n: number }>(`select count(*)::integer n from ${table}`)).rows[0].n,
+        ).toBe(0)
+      }
+      await asUser(outsider)
+      expect(await action('join_event', { code, name: 'Too late' })).toHaveProperty('error')
+    }
   })
 })
 describe('shared event codes', () => {

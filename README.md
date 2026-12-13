@@ -36,6 +36,10 @@ Solo il creatore può scegliere, per esempio, **Sofia ↔ Luca**. Il divieto val
 
 Il backend verifica il ruolo del creatore, non soltanto l'interfaccia. Dopo l'estrazione partecipanti ed esclusioni sono bloccati. Se le regole rendono impossibile il sorteggio, non viene salvato alcun abbinamento.
 
+## Eliminare un Secret Santa
+
+Solo il creatore può usare **Organizza → Impostazioni → Elimina Secret Santa**, confermando il nome esatto dell'evento. L'eliminazione definitiva rimuove partecipanti, wishlist, inviti, codice, esclusioni e abbinamenti di quell'evento, anche dopo l'estrazione. Gli account e gli altri eventi restano validi. Richiede la migrazione 005 e la funzione Edge aggiornata.
+
 ## Database e pubblicazione
 
 La guida aggiornata è [CONFIGURAZIONE.md](docs/CONFIGURAZIONE.md). Su un progetto nuovo si applicano le migrazioni nell'ordine dei nomi. Per il progetto già configurato segui [l'aggiornamento al codice condiviso](docs/AGGIORNAMENTO_CODICE_CONDIVISO.md).

@@ -18,8 +18,11 @@ Su un progetto nuovo, esegui nell'SQL Editor i file seguenti, in quest'ordine:
 2. supabase/migrations/202612130002_password_accounts.sql
 3. supabase/migrations/202612130003_lock_claimed_invitations.sql
 4. supabase/migrations/202612130004_event_codes.sql
+5. supabase/migrations/202612130005_delete_event.sql
 
 Eseguili una sola volta. Su un progetto che ha già le prime due migrazioni puoi applicare direttamente la quarta: include anche la protezione degli account prevista dalla terza. Se hai già applicato la terza, esegui soltanto la quarta. Segui [l'aggiornamento al codice condiviso](AGGIORNAMENTO_CODICE_CONDIVISO.md).
+
+Aggiungi poi la quinta migrazione per abilitare l'eliminazione riservata al creatore. Non elimina eventi durante l'installazione: aggiunge soltanto l'operazione che viene eseguita dopo la conferma nell'interfaccia.
 
 Con una CLI Supabase collegata, puoi invece gestire lo storico ed esaminare le modifiche remote prima di applicarle:
 

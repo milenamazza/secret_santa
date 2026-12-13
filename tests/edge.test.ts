@@ -97,6 +97,20 @@ describe('Edge Function request boundary', () => {
     expect(call[1].payload).not.toHaveProperty('token')
     expect(call[1].payload.tokenHash).not.toBe('forged')
   })
+  it('routes deletion through the user-authorized RPC without server privileges', async () => {
+    const response = await handler(
+      request({
+        action: 'delete_event',
+        payload: { eventId: 'event-test', confirmation: 'Natale di prova', actor: 'forged' },
+      }),
+    )
+    expect(response.status).toBe(200)
+    expect(mocks.userRpc).toHaveBeenCalledWith('santa_delete_event', {
+      requested_event: 'event-test',
+      confirmation: 'Natale di prova',
+    })
+    expect(mocks.adminRpc).not.toHaveBeenCalled()
+  })
   it('creates a personal fragment link and sends only its hash to the database', async () => {
     const response = await handler(
       request({

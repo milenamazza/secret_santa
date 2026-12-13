@@ -95,7 +95,6 @@ function read(): DemoStore {
       const parsed = JSON.parse(saved) as DemoStore
       if (
         Array.isArray(parsed.events) &&
-        parsed.events.length &&
         Array.isArray(parsed.members) &&
         parsed.wishlists &&
         parsed.exclusions &&
@@ -179,6 +178,7 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
     'close_event',
     'mint_invite',
     'rotate_code',
+    'delete_event',
   ]
   if (adminActions.includes(action) && !store.organizer)
     throw new Error('Solo l’organizzatore può farlo.')
@@ -211,6 +211,22 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
     }
   } else {
     if (!event) throw new Error('Crea prima un evento.')
+    if (action === 'delete_event') {
+      if (payload.confirmation !== event.title)
+        throw new Error('Scrivi il nome esatto del Secret Santa per confermare.')
+      for (const member of store.members.filter((m) => m.eventId === event.id))
+        delete store.wishlists[member.id]
+      store.members = store.members.filter((m) => m.eventId !== event.id)
+      store.events = store.events.filter((e) => e.id !== event.id)
+      delete store.exclusions[event.id]
+      delete store.assignments[event.id]
+      if (store.inviteCodes) delete store.inviteCodes[event.id]
+      store.currentEventId = store.events[0]?.id ?? ''
+      const next = store.members.find((m) => m.eventId === store.currentEventId)
+      store.viewerId = next?.id ?? ''
+      save()
+      return demoSnapshot()
+    }
     if (action === 'rotate_code') {
       if (event.status !== 'preparation') throw new Error('Le iscrizioni sono chiuse.')
       ;(store.inviteCodes ??= {})[event.id] = crypto
