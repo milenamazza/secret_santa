@@ -59,24 +59,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Sblocca la pubblicazione precedente
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BLOCKED_DEPLOYMENT: 9a11cb195f3aa13413160250138f728284c0942c
-        shell: bash
-        run: |
-          node --input-type=module <<'JS'
-          const sha = process.env.BLOCKED_DEPLOYMENT
-          if (!/^[0-9a-f]{40}$/.test(sha) || sha === process.env.GITHUB_SHA) throw new Error('Riferimento non valido.')
-          const response = await fetch(`${process.env.GITHUB_API_URL}/repos/${process.env.GITHUB_REPOSITORY}/pages/deployments/${sha}/cancel`, {
-            method: 'POST',
-            headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${process.env.GH_TOKEN}` },
-          })
-          const data = await response.json().catch(() => ({}))
-          console.log(`Recupero pubblicazione precedente: HTTP ${response.status}`)
-          if (!response.ok && response.status !== 404 && !String(data.message).includes('finished'))
-            throw new Error(data.message || 'Impossibile sbloccare la pubblicazione precedente.')
-          JS
       - name: Pubblica
         id: deployment
         uses: actions/deploy-pages@v4

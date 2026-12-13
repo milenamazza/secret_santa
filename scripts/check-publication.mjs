@@ -1,6 +1,8 @@
 // Read-only publication diagnostics. No credentials or account data are requested.
 const site = 'https://milenamazza.github.io/secret_santa/'
 const api = 'https://api.github.com/repos/milenamazza/secret_santa'
+let updated = false
+let failed = false
 async function get(url) {
   return fetch(url, {
     headers: { 'User-Agent': 'secret-santa-publication-check', 'Cache-Control': 'no-cache' },
@@ -16,6 +18,7 @@ const checks = [
     if (response.ok && src) {
       const asset = await get(new URL(src, site))
       const js = await asset.text()
+      updated = asset.ok && js.includes('Ho un codice') && js.includes('Elimina Secret Santa')
       console.log(
         JSON.stringify({
           check: 'published_features',
@@ -48,6 +51,23 @@ const checks = [
       }),
     )
     const latest = data.workflow_runs?.[0]
+    failed = latest?.conclusion === 'failure'
+    if (latest?.status === 'in_progress') {
+      const progressResponse = await get(api + `/actions/runs/${latest.id}/jobs`)
+      const progress = await progressResponse.json()
+      console.log(
+        JSON.stringify({
+          check: 'progress',
+          jobs:
+            progress.jobs?.map((job) => ({
+              name: job.name,
+              status: job.status,
+              conclusion: job.conclusion,
+              step: job.steps?.find((step) => step.status === 'in_progress')?.name,
+            })) ?? [],
+        }),
+      )
+    }
     if (latest?.conclusion === 'failure') {
       const jobsResponse = await get(api + `/actions/runs/${latest.id}/jobs`)
       const jobs = await jobsResponse.json()
@@ -101,9 +121,13 @@ const checks = [
     }
   },
 ]
-for (const result of await Promise.allSettled(checks.map((check) => check()))) {
-  if (result.status === 'rejected') {
-    console.log(JSON.stringify({ networkError: result.reason.cause?.code || result.reason.name }))
-    process.exitCode = 1
+for (let round = 0; round < (process.argv.includes('--watch') ? 15 : 1); round++) {
+  for (const result of await Promise.allSettled(checks.map((check) => check()))) {
+    if (result.status === 'rejected') {
+      console.log(JSON.stringify({ networkError: result.reason.cause?.code || result.reason.name }))
+      process.exitCode = 1
+    }
   }
+  if (updated || failed || !process.argv.includes('--watch')) break
+  await new Promise((resolve) => setTimeout(resolve, 20000))
 }

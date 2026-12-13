@@ -11,9 +11,11 @@ Progetto Supabase: xwszbumyiiqvscdlyfbb.
 - La lettura dello snapshot senza login è respinta dal database.
 - La funzione è pubblicata come quick-function. L'endpoint risponde ed è stato verificato in sola lettura; il frontend usa ora questo nome.
 
-Le due variabili GitHub Actions sono state aggiunte dall'utente. L'utente ha selezionato GitHub Actions come sorgente di Pages; l'esito della pubblicazione non è ancora stato verificato.
+Le due variabili GitHub Actions sono state aggiunte dall'utente. GitHub Actions è la sorgente di Pages e la pubblicazione è stata verificata direttamente sul sito pubblico.
 
 Verifica diretta del sito: risponde 200, ma contiene ancora il bundle precedente ai codici condivisi e all'eliminazione. L'ultima pubblicazione riuscita è del commit 9a11cb1 (run 49148002840). La pubblicazione era solo manuale: il workflow è stato aggiornato per pubblicare automaticamente i nuovi commit su main dopo il superamento dei test. Resta disponibile anche Run workflow. Il controllo si può ripetere con `node scripts/check-publication.mjs`.
+
+Problema risolto: il primo tentativo aggiornato era bloccato da una vecchia pubblicazione Pages ancora indicata come in corso. È stata annullata tramite l'API ufficiale nel workflow, usando il solo token di GitHub Actions; il passaggio temporaneo di recupero è stato poi rimosso. Il run 49152303758 del commit 5cbe9e9 è riuscito. Il sito pubblico risponde 200 con il bundle index-u_bJMqBp.js, che contiene sia il codice condiviso sia l'eliminazione ed è collegato al Supabase corretto. Per attendere una pubblicazione si può usare `node scripts/check-publication.mjs --watch`.
 
 L'utente ha già registrato due account. Il nuovo codice condiviso li conserva, insieme a partecipanti, wishlist ed estrazioni. Per attivarlo resta da eseguire SOLO 202612130004_event_codes.sql nell'SQL Editor, aggiornare il codice di quick-function e avviare la pubblicazione del sito. La 004 include la protezione degli account della 003, la cui esecuzione remota non è stata confermata: non occorre eseguirla separatamente. I passaggi sono in AGGIORNAMENTO_CODICE_CONDIVISO.md.
 
@@ -29,4 +31,4 @@ Il file contiene già l'indirizzo pubblico come valore predefinito. Il segreto S
 
 Nel pannello della funzione disattivare Verify JWT with legacy secret: la funzione verifica autonomamente il bearer token con auth.getUser e controlla i permessi nel database.
 
-Restano inoltre da pubblicare Pages e verificare l'invio delle email agli account di famiglia.
+Resta da verificare l'invio delle email agli account di famiglia. L'esecuzione delle migrazioni recenti e l'aggiornamento della funzione Edge non sono stati confermati esplicitamente dall'utente; la verifica della versione pubblicata riguarda il frontend.
