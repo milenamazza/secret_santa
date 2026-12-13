@@ -3153,3 +3153,1174 @@ input[type='checkbox'] {
     scroll-behavior: auto !important;
   }
 }
+/* Navigation and content revision: one destination for each task. */
+.simple-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 23px var(--serif);
+  color: var(--green);
+  white-space: nowrap;
+}
+.simple-brand em {
+  font-weight: bold;
+  font-style: normal;
+}
+.streamlined-sidebar > .simple-brand {
+  margin: 2px 6px 40px;
+}
+.desktop-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.desktop-navigation .nav-item {
+  min-height: 48px;
+  margin: 0;
+}
+.new-santa {
+  margin-top: 25px;
+  font-size: 12px;
+}
+.quiet-year {
+  display: block;
+  text-align: center;
+  color: #69715d;
+  font-size: 12px;
+}
+.bottom-navigation,
+.mobile-create {
+  display: none;
+}
+.simple-topbar {
+  gap: 20px;
+}
+.campaign-picker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #52644d;
+}
+.campaign-picker > strong {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.campaign-picker select {
+  border: 0;
+  background: transparent;
+  margin: 0;
+  appearance: none;
+  padding: 9px 0;
+  max-width: 330px;
+  font-size: 13px;
+  min-width: 0;
+}
+.simple-topbar .topbar-actions {
+  gap: 15px;
+  flex-shrink: 0;
+}
+.compact-music {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 31px;
+  height: 34px;
+}
+.compact-music .music-symbol,
+.compact-music .music-copy {
+  display: none;
+}
+.compact-music .music-toggle {
+  width: 31px !important;
+  height: 33px !important;
+}
+.compact-music .volume-control {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  width: 150px;
+  padding: 18px !important;
+  margin: 0 !important;
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #263b2520;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 45;
+}
+.compact-music:hover .volume-control,
+.compact-music:focus-within .volume-control {
+  opacity: 1;
+  pointer-events: auto;
+}
+.streamlined-main {
+  padding-top: 30px;
+  padding-bottom: 35px;
+}
+.streamlined-main .page-heading {
+  margin-bottom: 22px;
+}
+.streamlined-main .page-heading h1 {
+  font-size: 32px;
+}
+.streamlined-main .panel > h2,
+.recipient-wishes > h2 {
+  font: 23px var(--serif);
+  color: #46583f;
+  margin-bottom: 18px;
+}
+.compact-hero {
+  min-height: 230px;
+  grid-template-columns: 1.2fr 1fr;
+}
+.compact-hero .hero-copy {
+  padding: 30px 35px;
+  align-self: center;
+}
+.compact-hero .hero-copy h2 {
+  font-size: 37px;
+  line-height: 1.15;
+  margin: 0 0 24px;
+}
+.compact-hero .tree-scene {
+  height: 230px;
+  max-height: 230px;
+}
+.compact-hero .hero-art {
+  transform: none;
+}
+.event-facts {
+  margin: 17px 0 20px;
+  grid-template-columns: 0.8fr 1fr 1.1fr;
+}
+.event-facts .stat-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  min-height: 88px;
+}
+.event-facts .stat-card > div > span {
+  font-size: 11px;
+}
+.event-facts .stat-card strong {
+  font-size: 25px;
+}
+.event-facts .stat-card .date-stat {
+  font-size: 19px;
+}
+.event-facts .stat-card .place-stat {
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.event-facts .stat-card small {
+  font-size: 11px;
+}
+.event-facts .stat-icon {
+  width: 36px;
+  height: 36px;
+}
+.event-note {
+  background: #f2f2e7;
+  border: 1px solid #e3e5d7;
+  padding: 15px 18px;
+  font-size: 13px;
+  color: #59664d;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 20px;
+}
+.rsvp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border: 1px solid var(--line);
+  background: #fffdfa;
+  padding: 15px 18px;
+  border-radius: 8px;
+  margin-bottom: 28px;
+}
+.rsvp-row .checkbox-label {
+  margin: 0;
+  font-size: 13px;
+  color: #4d5e43;
+}
+.rsvp-row .checkbox-label input {
+  width: 17px;
+  height: 17px;
+}
+.rsvp-row .status-tag {
+  font-size: 11px;
+}
+.family-section .list-toolbar {
+  align-items: center;
+  margin-bottom: 16px;
+}
+.family-section h2 {
+  font: 25px var(--serif);
+  color: #46583f;
+  margin-bottom: 6px;
+}
+.family-section .list-toolbar > div > span {
+  font-size: 12px;
+  color: #637057;
+}
+.family-section .search-field input {
+  width: 190px;
+  font-size: 12px;
+}
+.compact-elves {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 13px;
+}
+.compact-elves .elf-card {
+  padding: 20px 10px;
+  min-height: 160px;
+  gap: 11px;
+}
+.compact-elves .elf-card > svg {
+  width: 64px;
+  height: 64px;
+}
+.compact-elves h3 {
+  font: 20px var(--serif);
+  color: #46573f;
+  overflow-wrap: anywhere;
+}
+.compact-elves h3 small {
+  font:
+    11px 'Segoe UI',
+    sans-serif;
+  color: #67745a;
+}
+.compact-elves .status-tag {
+  font-size: 10px;
+  margin: 0;
+}
+.list-empty {
+  padding: 20px 0;
+}
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--line);
+  background: #fffdfa;
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+.account-row > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  min-width: 0;
+  color: #58664d;
+}
+.account-row > div > span {
+  overflow-wrap: anywhere;
+}
+.account-row .text-button {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.simple-profile {
+  grid-template-columns: 280px 1fr;
+  gap: 22px;
+}
+.simple-profile > .profile-form {
+  margin: 0;
+  text-align: center;
+}
+.simple-profile > .wishlist-form h2 {
+  margin-bottom: 8px;
+}
+.simple-profile > .wishlist-form > .wishlist-privacy {
+  margin-bottom: 25px;
+  font-size: 12px;
+  color: #637057;
+}
+.simple-profile .wishlist-save {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.simple-profile .profile-form > h2 {
+  font-size: 22px;
+}
+.simple-profile .avatar-options {
+  grid-template-columns: repeat(4, 1fr);
+}
+.simple-profile .wishlist-form label {
+  margin-bottom: 18px;
+}
+.simple-profile .ideas-heading {
+  margin-top: 22px;
+}
+.simple-gift {
+  min-height: 370px;
+  padding: 28px;
+  gap: 0;
+}
+.simple-gift > .gift-art {
+  max-width: 180px;
+}
+.simple-gift > h2 {
+  font-size: 27px;
+  margin: 15px 0;
+}
+.simple-gift > p {
+  margin: 0 0 22px;
+  font-size: 13px;
+}
+.simple-gift > .button {
+  margin-top: 12px;
+}
+.simple-gift .gift-open-button {
+  width: 225px;
+}
+.simple-recipient {
+  padding: 32px 25px;
+}
+.simple-recipient > .eyebrow {
+  margin-bottom: 20px;
+}
+.simple-recipient h2 {
+  font-size: 37px;
+  margin: 15px 0 8px;
+}
+.simple-recipient > .muted {
+  margin: 0;
+}
+.simple-recipient .recipient-budget {
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.simple-recipient .recipient-budget > span {
+  font-size: 13px;
+}
+.recipient-wishes > .wish-display {
+  margin-top: 18px;
+}
+.compact-summary {
+  padding: 14px 19px;
+  font-size: 12px;
+  color: #5e6d52;
+  margin-bottom: 20px;
+}
+.compact-summary .status-tag {
+  font-size: 11px;
+}
+.simple-admin {
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+}
+.simple-admin > div {
+  display: block;
+}
+.simple-admin .participants-panel > h2 {
+  margin-bottom: 20px;
+}
+.simple-admin .add-member-form input {
+  font-size: 12px;
+}
+.simple-admin .admin-member {
+  padding: 14px 0;
+}
+.simple-admin .admin-member-info strong {
+  font-size: 13px;
+}
+.simple-admin .admin-member-info > span {
+  font-size: 11px;
+}
+.invite-member {
+  min-height: 33px;
+  padding: 7px 10px;
+  font-size: 11px;
+  gap: 5px;
+}
+.simple-admin .pair-panel {
+  margin-top: 0;
+}
+.simple-admin .pair-panel > h2 {
+  margin-bottom: 8px;
+}
+.simple-admin .pair-panel > p {
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+.pair-selects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.pair-selects label {
+  font-size: 12px;
+  min-width: 0;
+}
+.pair-selects select {
+  font-size: 12px;
+  padding: 10px 8px;
+}
+.pair-arrow {
+  text-align: center;
+  color: #7a856a;
+  font-size: 20px;
+  padding-top: 9px;
+}
+.pair-panel .exclusions-list > div {
+  font-size: 12px;
+}
+.pair-panel .field-help {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+}
+.simple-draw {
+  margin-top: 20px;
+}
+.simple-draw > h2 {
+  margin-top: 0 !important;
+  margin-bottom: 14px !important;
+}
+.simple-draw > p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+.simple-admin .field-help {
+  font-size: 11px;
+}
+.optional-note {
+  margin: 17px 0 22px;
+  font-size: 12px;
+  color: #637057;
+}
+.optional-note summary {
+  cursor: pointer;
+  padding: 7px 0;
+}
+.optional-note label {
+  margin-top: 7px;
+}
+.auth-landing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  padding: 35px 20px;
+  outline: none;
+}
+.auth-landing .auth-card {
+  margin: 0;
+  width: 400px;
+}
+.simple-auth h1,
+.auth-landing .auth-card > h1 {
+  font: 29px var(--serif);
+  color: #435b3c;
+  line-height: 1.3;
+}
+.auth-tree {
+  display: flex;
+  justify-content: center;
+  color: #59744c;
+  margin-bottom: 17px;
+}
+.simple-auth > p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  background: #f0f1e7;
+  border-radius: 7px;
+  padding: 4px;
+  margin: 23px 0;
+}
+.auth-tabs button {
+  background: transparent;
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: #5e6c52;
+}
+.auth-tabs button.selected {
+  background: #fffdfa;
+  box-shadow: 0 1px 5px #20352c12;
+  color: #314f3e;
+}
+.simple-auth form > label,
+.auth-landing .password-form label {
+  font-size: 12px;
+}
+.simple-auth form input,
+.password-form input {
+  font-size: 14px;
+  min-height: 44px;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 44px;
+}
+.password-field > .icon-button {
+  position: absolute;
+  right: 6px;
+  top: 7px;
+}
+.simple-auth .text-button {
+  font-size: 12px;
+  margin-top: 13px;
+}
+.simple-auth .password-hint {
+  margin: -6px 0 15px;
+  font-size: 11px;
+}
+.auth-demo {
+  margin-top: 23px;
+  border-top: 1px solid var(--line);
+  padding-top: 19px;
+}
+.auth-demo p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #637057;
+  margin-bottom: 12px;
+}
+.password-form {
+  margin-top: 24px;
+}
+.password-form > .field-help {
+  margin-bottom: 18px;
+}
+.invite-card > svg {
+  color: #8e7655;
+  margin: 0 auto 18px;
+}
+.captcha-block {
+  margin: 14px 0;
+}
+.simple-topbar .demo-chip {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .compact-hero .hero-copy h2 {
+    font-size: 33px;
+  }
+  .compact-hero .hero-copy {
+    padding: 28px;
+  }
+  .event-facts {
+    grid-template-columns: 0.8fr 1fr 1fr;
+    gap: 10px;
+  }
+  .event-facts .stat-card {
+    padding: 15px 12px;
+    gap: 9px;
+  }
+  .event-facts .stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .event-facts .stat-card .date-stat,
+  .event-facts .stat-card .place-stat {
+    font-size: 17px;
+  }
+  .simple-admin {
+    grid-template-columns: 1fr;
+  }
+  .simple-admin > div {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .simple-draw {
+    margin-top: 0;
+  }
+  .simple-profile {
+    grid-template-columns: 250px 1fr;
+  }
+  .simple-profile .profile-form {
+    padding: 22px 18px;
+  }
+  .simple-profile .avatar-option svg {
+    width: 35px;
+    height: 35px;
+  }
+  .simple-topbar {
+    padding: 0 25px;
+  }
+  .simple-topbar .topbar-actions {
+    gap: 10px;
+  }
+  .campaign-picker select {
+    max-width: 250px;
+  }
+}
+@media (max-width: 850px) and (min-width: 761px) {
+  .event-facts .stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .simple-profile {
+    grid-template-columns: 1fr;
+  }
+  .simple-profile .profile-form {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 10px 20px;
+    text-align: left;
+  }
+  .simple-profile .profile-avatar {
+    grid-row: 1/4;
+    margin: 0;
+  }
+  .simple-profile .profile-form > h2 {
+    display: none;
+  }
+  .simple-profile .avatar-options {
+    grid-template-columns: repeat(8, 1fr);
+    grid-column: 2;
+    margin: 0 0 10px;
+  }
+  .simple-profile .avatar-option svg {
+    width: 26px;
+    height: 26px;
+  }
+  .simple-profile .profile-form > label,
+  .simple-profile .profile-form > .button {
+    grid-column: 1/3;
+  }
+  .simple-admin > div {
+    display: block;
+  }
+  .simple-draw {
+    margin-top: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .streamlined-sidebar {
+    display: none;
+  }
+  .simple-topbar {
+    height: 66px;
+    padding: 0 17px;
+    gap: 12px;
+  }
+  .campaign-picker {
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .campaign-picker select {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .campaign-picker > strong {
+    font-size: 12px;
+  }
+  .campaign-picker > svg {
+    width: 17px;
+    height: 17px;
+  }
+  .simple-topbar .topbar-actions {
+    gap: 9px;
+  }
+  .simple-topbar .topbar-actions > .elf-avatar {
+    display: none;
+  }
+  .simple-topbar .demo-chip {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  .mobile-create {
+    display: inline-flex;
+  }
+  .bottom-navigation {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: stretch;
+    background: #fffdf9;
+    border-top: 1px solid #e2e4d7;
+    padding: 7px 9px max(8px, env(safe-area-inset-bottom));
+    z-index: 35;
+    box-shadow: 0 -3px 15px #273c2410;
+  }
+  .bottom-navigation .nav-item {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 3px;
+    margin: 0;
+    border-radius: 7px;
+    font-size: 11px;
+    min-height: 50px;
+    text-align: center;
+  }
+  .bottom-navigation .nav-item.active:before {
+    display: none;
+  }
+  .bottom-navigation .nav-dot {
+    position: absolute;
+    top: 5px;
+    right: 30%;
+    margin: 0;
+    width: 5px;
+    height: 5px;
+  }
+  .streamlined-main {
+    padding: 24px 19px 98px;
+  }
+  .streamlined-main .page-heading h1 {
+    font-size: 29px;
+  }
+  .streamlined-main .page-heading {
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .streamlined-main .page-heading > .season-badge {
+    align-self: center;
+    margin: 0;
+    font-size: 11px;
+  }
+  .streamlined-main .page-heading .button {
+    font-size: 12px;
+  }
+  .compact-hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    min-height: 220px;
+  }
+  .compact-hero .hero-copy {
+    padding: 25px;
+  }
+  .compact-hero .hero-copy h2 {
+    font-size: 32px;
+    max-width: unset;
+    margin: 0 0 22px;
+  }
+  .compact-hero .hero-copy > .button {
+    margin: 0;
+    font-size: 12px;
+    padding: 10px 12px;
+    max-width: unset;
+  }
+  .compact-hero .hero-art {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    transform: none;
+  }
+  .compact-hero .tree-scene {
+    height: 220px;
+  }
+  .event-facts {
+    grid-template-columns: 0.75fr 1fr 1fr;
+    margin: 15px 0 18px;
+  }
+  .event-facts .stat-card {
+    padding: 14px 12px;
+    gap: 9px;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 120px;
+  }
+  .event-facts .stat-card .date-stat,
+  .event-facts .stat-card .place-stat {
+    font-size: 17px;
+    white-space: normal;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .event-facts .stat-card > div > span {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .event-facts .stat-card small {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .compact-elves {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 11px;
+  }
+  .compact-elves .elf-card {
+    padding: 17px 9px;
+    min-height: 150px;
+    gap: 10px;
+  }
+  .compact-elves h3 {
+    font-size: 19px;
+  }
+  .family-section .search-field input {
+    width: 170px;
+  }
+  .simple-profile {
+    grid-template-columns: 1fr;
+  }
+  .simple-profile .profile-form {
+    padding: 25px;
+  }
+  .simple-profile .avatar-options {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .simple-profile .avatar-option svg {
+    width: 36px;
+    height: 36px;
+  }
+  .simple-admin {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .simple-admin > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .simple-admin .exclusions-panel,
+  .simple-admin .draw-panel {
+    padding: 22px;
+  }
+  .simple-draw {
+    margin-top: 0;
+  }
+  .compact-summary {
+    display: flex;
+    padding: 14px 17px;
+  }
+  .simple-admin .pair-panel > h2 {
+    font-size: 22px;
+  }
+  .simple-admin .pair-panel > p {
+    font-size: 12px;
+  }
+  .rsvp-row {
+    margin-bottom: 24px;
+  }
+  .toast {
+    bottom: 85px;
+  }
+  .auth-landing .auth-card {
+    margin: 0;
+  }
+  .simple-topbar .icon-button {
+    width: 29px;
+  }
+  .compact-music {
+    width: 29px;
+  }
+  .simple-profile .wishlist-save .button {
+    font-size: 12px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 480px) {
+  .simple-topbar {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .simple-topbar .topbar-actions {
+    gap: 5px;
+  }
+  .campaign-picker > strong {
+    font-size: 11px;
+  }
+  .campaign-picker select {
+    font-size: 11px;
+  }
+  .simple-topbar .demo-chip {
+    font-size: 10px;
+    padding: 5px 6px;
+  }
+  .simple-topbar .demo-chip > svg {
+    display: none;
+  }
+  .simple-topbar .icon-button {
+    width: 26px;
+  }
+  .compact-music {
+    width: 26px;
+  }
+  .compact-music .music-toggle {
+    width: 26px !important;
+  }
+  .streamlined-main {
+    padding: 22px 16px 98px;
+  }
+  .compact-hero {
+    min-height: 215px;
+    grid-template-columns: 1.3fr 1fr;
+    overflow: hidden;
+  }
+  .compact-hero .hero-copy {
+    padding: 22px 0 22px 21px;
+    z-index: 2;
+  }
+  .compact-hero .hero-copy h2 {
+    font-size: 29px;
+    letter-spacing: -0.8px;
+    white-space: nowrap;
+  }
+  .compact-hero .hero-copy > .button {
+    font-size: 11px;
+    padding: 10px 11px;
+  }
+  .compact-hero .hero-art {
+    align-self: center;
+    transform: translateX(10px);
+    width: 175px;
+    margin-left: -25px;
+    z-index: 0;
+  }
+  .compact-hero .tree-scene {
+    height: 205px;
+    width: 175px;
+  }
+  .event-facts {
+    gap: 8px;
+    grid-template-columns: 0.75fr 1fr 1fr;
+  }
+  .event-facts .stat-card {
+    padding: 13px 10px;
+    gap: 9px;
+    min-height: 132px;
+  }
+  .event-facts .stat-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .event-facts .stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .event-facts .stat-card > div > span {
+    font-size: 10px;
+  }
+  .event-facts .stat-card strong {
+    font-size: 25px;
+  }
+  .event-facts .stat-card .date-stat,
+  .event-facts .stat-card .place-stat {
+    font-size: 16px;
+    margin-top: 5px;
+  }
+  .event-facts .stat-card small {
+    font-size: 10px;
+  }
+  .rsvp-row {
+    padding: 14px 13px;
+    gap: 10px;
+  }
+  .rsvp-row .checkbox-label {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .rsvp-row .status-tag {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  .family-section .list-toolbar {
+    gap: 12px;
+  }
+  .family-section h2 {
+    font-size: 25px;
+  }
+  .family-section .list-toolbar > div > span {
+    font-size: 11px;
+  }
+  .family-section .search-field input {
+    width: 140px;
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .compact-elves {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .compact-elves .elf-card {
+    min-height: 157px;
+    padding: 18px 10px;
+    gap: 11px;
+  }
+  .compact-elves .elf-card > svg {
+    width: 64px;
+    height: 64px;
+  }
+  .compact-elves h3 {
+    font-size: 21px;
+  }
+  .compact-elves .status-tag {
+    font-size: 10px;
+  }
+  .simple-profile .profile-form {
+    padding: 24px 20px;
+  }
+  .simple-profile .avatar-options {
+    gap: 3px;
+  }
+  .simple-profile .avatar-option svg {
+    width: 27px;
+    height: 27px;
+  }
+  .simple-profile .profile-form label {
+    font-size: 12px;
+  }
+  .simple-profile .wishlist-form {
+    padding: 23px 20px;
+  }
+  .simple-profile .wishlist-form > .wishlist-privacy {
+    font-size: 12px;
+  }
+  .simple-profile label {
+    font-size: 12px;
+  }
+  .simple-profile .ideas-heading h3 {
+    font-size: 20px;
+  }
+  .account-row {
+    padding: 13px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .account-row > div {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .account-row .text-button {
+    font-size: 11px;
+    margin-top: -3px;
+  }
+  .simple-gift {
+    min-height: 350px;
+    padding: 25px 20px;
+  }
+  .simple-gift > h2 {
+    font-size: 26px;
+    line-height: 1.3;
+  }
+  .simple-gift > p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .simple-gift .gift-open-button {
+    width: 205px;
+  }
+  .simple-admin > div {
+    display: block;
+  }
+  .simple-admin .simple-draw {
+    margin-top: 18px;
+  }
+  .simple-admin .participants-panel {
+    padding: 22px 17px;
+  }
+  .simple-admin .pair-panel {
+    padding: 23px 20px;
+  }
+  .simple-admin .admin-member {
+    gap: 8px;
+  }
+  .simple-admin .admin-member-info strong {
+    font-size: 13px;
+  }
+  .simple-admin .admin-member-info > span {
+    font-size: 10px;
+  }
+  .simple-admin .invite-member {
+    font-size: 11px;
+    padding: 7px 8px;
+    gap: 4px;
+  }
+  .simple-admin .invite-member svg {
+    width: 13px;
+  }
+  .simple-admin .admin-member .icon-button {
+    width: 24px;
+  }
+  .simple-admin .pair-selects {
+    grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .simple-admin .pair-selects select {
+    font-size: 12px;
+  }
+  .simple-admin .compact-summary {
+    display: flex;
+    gap: 12px;
+  }
+  .simple-admin .add-member-form input {
+    font-size: 12px;
+  }
+  .simple-auth > h1 {
+    font-size: 28px;
+  }
+  .simple-auth form input {
+    font-size: 15px;
+  }
+  .auth-landing .auth-card {
+    padding: 28px 24px;
+  }
+  .simple-recipient > .eyebrow {
+    font-size: 10px;
+  }
+  .streamlined-main .page-heading .privacy-tag {
+    display: flex;
+    font-size: 11px;
+  }
+  .bottom-navigation .nav-item {
+    font-size: 11px;
+  }
+  .auth-tabs button {
+    font-size: 13px;
+  }
+  .toast {
+    bottom: 84px;
+    font-size: 12px;
+  }
+}
+.compact-account {
+  min-height: 33px;
+  padding: 7px 11px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.simple-topbar .topbar-actions > .compact-account {
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .compact-account {
+    font-size: 11px;
+    padding: 7px 8px;
+    min-height: 31px;
+  }
+}

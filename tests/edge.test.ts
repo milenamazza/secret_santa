@@ -49,6 +49,14 @@ function request(body: unknown, headers: Record<string, string> = {}) {
   })
 }
 describe('Edge Function request boundary', () => {
+  it('rejects legacy anonymous sessions before any operation', async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: userId, is_anonymous: true } },
+      error: null,
+    })
+    expect((await handler(request({ action: 'draw' }))).status).toBe(401)
+    expect(mocks.userRpc).not.toHaveBeenCalled()
+  })
   it('handles preflight and rejects wrong methods without running operations', async () => {
     const preflight = await handler(
       new Request('https://test/functions/v1/santa', { method: 'OPTIONS' }),

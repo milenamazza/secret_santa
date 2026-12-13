@@ -1,17 +1,4 @@
-import {
-  CalendarCheck,
-  Check,
-  Copy,
-  Gift,
-  Link2,
-  LockKeyhole,
-  Plus,
-  Settings2,
-  ShieldCheck,
-  Trash2,
-  UserPlus,
-  X,
-} from 'lucide-react'
+﻿import { Check, Copy, Gift, Link2, LockKeyhole, Plus, Settings2, Trash2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useSanta } from '../context'
 import { ElfAvatar } from '../components/Artwork'
@@ -21,8 +8,7 @@ import type { SantaEvent } from '../types'
 function localDate(value: string) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  const offset = date.getTimezoneOffset() * 60000
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () => void }) {
   const { act, busy } = useSanta()
@@ -32,40 +18,35 @@ export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () =
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const payload = Object.fromEntries(form.entries())
+    const date = new Date(String(payload.date))
     const result = await act(
       event ? 'update_event' : 'create_event',
       {
         ...payload,
         budget: Number(payload.budget),
-        year: Number(payload.year || year),
-        date: new Date(String(payload.date)).toISOString(),
+        year: date.getFullYear(),
+        date: date.toISOString(),
         join: form.has('join'),
       },
-      event ? 'Le impostazioni sono salvate.' : 'Evento creato. Ora tocca inseguire le conferme.',
+      event ? 'Impostazioni salvate.' : 'Secret Santa creato.',
     )
     if (result) onDone?.()
   }
   return (
     <form className="event-form" onSubmit={submit}>
       <label>
-        Nome dell’evento
+        Nome del Secret Santa
         <input
           name="title"
           required
           minLength={3}
           maxLength={100}
-          defaultValue={event?.title || 'Il Natale dei cugini'}
+          defaultValue={event?.title || 'Natale tra cugini'}
         />
       </label>
-      {!event && (
-        <label>
-          Edizione
-          <input name="year" type="number" min="2020" max="2100" required defaultValue={year} />
-        </label>
-      )}
       <div className="form-two">
         <label>
-          Budget a regalo (€)
+          Budget (€)
           <input
             name="budget"
             type="number"
@@ -77,12 +58,12 @@ export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () =
           />
         </label>
         <label>
-          Data e ora dello scambio
+          Data e ora
           <input
             name="date"
             type="datetime-local"
             required
-            defaultValue={event ? localDate(event.date) : `${year}-12-25T13:00`}
+            defaultValue={event ? localDate(event.date) : year + '-12-25T13:00'}
           />
         </label>
       </div>
@@ -92,19 +73,16 @@ export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () =
           name="location"
           maxLength={150}
           defaultValue={event?.location || ''}
-          placeholder="Es. A casa dei nonni"
+          placeholder="Luogo o indirizzo"
         />
       </label>
-      <label>
-        Un messaggio per tutti
-        <textarea
-          name="note"
-          rows={3}
-          maxLength={2000}
-          defaultValue={event?.note || ''}
-          placeholder="Orario, indirizzo e istruzioni per chi arriva sempre in ritardo."
-        />
-      </label>
+      <details className="optional-note" open={Boolean(event?.note)}>
+        <summary>Messaggio per gli elfi · facoltativo</summary>
+        <label>
+          <span className="sr-only">Un messaggio per tutti</span>
+          <textarea name="note" rows={2} maxLength={2000} defaultValue={event?.note || ''} />
+        </label>
+      </details>
       {!event && (
         <>
           <label className="checkbox-label">
@@ -114,152 +92,114 @@ export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () =
               checked={join}
               onChange={(e) => setJoin(e.target.checked)}
             />
-            Partecipo anch’io al Secret Santa
+            Partecipo anch’io
           </label>
           {join && (
             <label>
-              Il tuo nome da partecipante
-              <input
-                name="name"
-                minLength={2}
-                maxLength={60}
-                defaultValue=""
-                placeholder="Come ti chiamano i cugini?"
-                required
-              />
+              Il mio nome
+              <input name="name" minLength={2} maxLength={60} required />
             </label>
           )}
         </>
       )}
-      <button className="button primary" disabled={busy}>
+      <button className="button primary full" disabled={busy}>
         <Check size={16} />
-        {event ? 'Salva impostazioni' : 'Crea il villaggio'}
+        {event ? 'Salva impostazioni' : 'Crea Secret Santa'}
       </button>
     </form>
   )
 }
 
-export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: () => void }) {
+export function Admin(_props: { canCreate: boolean; onCreate: () => void }) {
   const { snapshot: s, act, busy, demo, notify } = useSanta()
   const [memberName, setMemberName] = useState('')
-  const [giverId, setGiverId] = useState('')
-  const [receiverId, setReceiverId] = useState('')
-  const [both, setBoth] = useState(true)
+  const [first, setFirst] = useState('')
+  const [second, setSecond] = useState('')
   const [dialog, setDialog] = useState<'draw' | 'settings' | 'close' | null>(null)
   const [removeId, setRemoveId] = useState<string | null>(null)
   const [invite, setInvite] = useState<{ name: string; url: string } | null>(null)
   if (!s.isOrganizer || !s.event)
     return (
       <div className="empty-state">
-        <ShieldCheck size={40} />
-        <h1>
-          {s.event
-            ? 'Area organizzatore'
-            : canCreate
-              ? 'Apriamo le iscrizioni?'
-              : 'Il tuo invito ti aspetta'}
-        </h1>
-        <p>
-          {s.event
-            ? 'Questo spazio è riservato a chi organizza l’evento.'
-            : canCreate
-              ? 'Crea un evento per iniziare a invitare la famiglia.'
-              : 'Apri il tuo link personale per entrare nel villaggio. Se hai perso l’accesso, chiedi all’organizzatore un nuovo invito.'}
-        </p>
-        {canCreate && (
-          <button className="button primary" onClick={onCreate}>
-            <Plus size={17} />
-            Crea un evento
-          </button>
-        )}
+        <LockKeyhole size={32} />
+        <h1>Solo per il creatore</h1>
       </div>
     )
   const event = s.event
   const preparation = event.status === 'preparation'
   const confirmed = s.members.filter((m) => m.confirmed)
+  const pairs = s.exclusions
+    .filter(
+      (e, i, all) =>
+        all.findIndex(
+          (other) =>
+            [other.giverId, other.receiverId].sort().join(':') ===
+            [e.giverId, e.receiverId].sort().join(':'),
+        ) === i,
+    )
+    .map((e) => ({
+      ...e,
+      both: s.exclusions.some(
+        (other) => other.giverId === e.receiverId && other.receiverId === e.giverId,
+      ),
+    }))
+  const memberNameFor = (id: string) => s.members.find((m) => m.id === id)?.name || 'Elfo'
   async function addMember(e: FormEvent) {
     e.preventDefault()
-    const result = await act(
-      'add_member',
-      { name: memberName.trim() },
-      'Partecipante aggiunto. Avvisarlo resta compito tuo.',
-    )
-    if (result) setMemberName('')
+    if (await act('add_member', { name: memberName.trim() }, 'Elfo aggiunto.')) setMemberName('')
+  }
+  async function addPair(e: FormEvent) {
+    e.preventDefault()
+    if (
+      await act(
+        'add_exclusion',
+        { giverId: first, receiverId: second, both: true },
+        'Coppia esclusa.',
+      )
+    ) {
+      setFirst('')
+      setSecond('')
+    }
   }
   async function mintInvite(memberId: string, name: string) {
     const result = await act('mint_invite', { memberId })
     if (result?.inviteUrl) setInvite({ name, url: result.inviteUrl })
   }
-  async function copyInvite() {
-    try {
-      await navigator.clipboard.writeText(invite!.url)
-      notify('Link copiato. Condividilo solo con la persona invitata.')
-    } catch {
-      notify('Seleziona e copia il link mostrato nella finestra.', true)
-    }
-  }
-  async function addExclusion(e: FormEvent) {
-    e.preventDefault()
-    const result = await act('add_exclusion', { giverId, receiverId, both }, 'Esclusione salvata.')
-    if (result) {
-      setGiverId('')
-      setReceiverId('')
-    }
-  }
   return (
     <div className="page-enter">
       <div className="page-heading">
-        <div>
-          <p className="eyebrow">QUALCUNO DOVEVA FARLO</p>
-          <h1>Il reparto organizzazione</h1>
-          <p>Qui si organizza. Sul gruppo si discute.</p>
-        </div>
+        <h1>Organizza</h1>
         <button className="button secondary" onClick={() => setDialog('settings')}>
           <Settings2 size={16} />
           Impostazioni
         </button>
       </div>
-      <div className="admin-summary">
-        <div>
-          <span className={`status-tag ${preparation ? 'pending' : 'confirmed'}`}>
-            {preparation
-              ? 'In preparazione'
-              : event.status === 'drawn'
-                ? 'Nomi estratti'
-                : 'Evento concluso'}
-          </span>
-          <h2>{event.title}</h2>
-          <p>
-            {confirmed.length} confermati · {s.members.length - confirmed.length} in attesa ·{' '}
-            {s.exclusions.length} esclusioni
-          </p>
-        </div>
-        {canCreate && (
-          <button className="text-button" onClick={onCreate}>
-            <Plus size={16} />
-            Nuova edizione
-          </button>
-        )}
+      <div className="admin-summary compact-summary">
+        <span className={'status-tag ' + (preparation ? 'pending' : 'confirmed')}>
+          {preparation
+            ? 'Prima dell’estrazione'
+            : event.status === 'drawn'
+              ? 'Nomi estratti'
+              : 'Concluso'}
+        </span>
+        <span>{confirmed.length} elfi confermati</span>
       </div>
-      <div className="admin-columns">
+      <div className="admin-columns simple-admin">
         <section className="panel participants-panel">
-          <div className="section-heading">
-            <h2>Gli invitati</h2>
-            <UserPlus size={20} />
-          </div>
+          <h2>Elfi e inviti</h2>
           {preparation && (
             <form className="add-member-form" onSubmit={addMember}>
               <input
-                aria-label="Nome nuovo partecipante"
-                placeholder="Il nome del prossimo elfo…"
+                aria-label="Nome nuovo elfo"
+                placeholder="Nome dell’elfo"
                 value={memberName}
                 minLength={2}
                 maxLength={60}
                 required
                 onChange={(e) => setMemberName(e.target.value)}
               />
-              <button className="button primary" disabled={busy} aria-label="Aggiungi partecipante">
-                <Plus size={19} />
+              <button className="button primary" disabled={busy} aria-label="Aggiungi elfo">
+                <Plus size={18} />
                 <span>Aggiungi</span>
               </button>
             </form>
@@ -267,35 +207,33 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
           <div className="admin-members">
             {s.members.map((m) => (
               <div className="admin-member" key={m.id}>
-                <ElfAvatar variant={m.avatar} size={42} />
+                <ElfAvatar variant={m.avatar} size={40} />
                 <div className="admin-member-info">
                   <strong>
                     {m.name}
                     {m.id === s.me?.id && <small> · tu</small>}
                   </strong>
                   <span className={m.confirmed ? 'confirmed-text' : ''}>
-                    {m.confirmed ? 'Partecipazione confermata' : 'In attesa di conferma'}
+                    {m.confirmed ? 'Confermato' : 'Da confermare'}
                   </span>
                 </div>
-                {m.id !== s.me?.id && (
+                {!m.hasAccount && m.id !== s.me?.id && (
                   <button
-                    className="icon-button"
+                    className="button secondary invite-member"
                     disabled={busy}
-                    title={
-                      demo ? 'Gli inviti reali richiedono il backend' : 'Genera o rigenera invito'
-                    }
-                    aria-label={`Genera invito per ${m.name}`}
+                    aria-label={'Invita ' + m.name}
                     onClick={() => mintInvite(m.id, m.name)}
                   >
-                    <Link2 size={17} />
+                    <Link2 size={15} />
+                    Invita
                   </button>
                 )}
                 {preparation && (
                   <button
                     className="icon-button danger-text"
-                    aria-label={`Rimuovi ${m.name}`}
-                    onClick={() => setRemoveId(m.id)}
+                    aria-label={'Rimuovi ' + m.name}
                     disabled={busy}
+                    onClick={() => setRemoveId(m.id)}
                   >
                     <Trash2 size={15} />
                   </button>
@@ -303,211 +241,151 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
               </div>
             ))}
           </div>
-          {!s.members.length && <p className="muted">Aggiungi il primo cugino per cominciare.</p>}
+          {!s.members.length && (
+            <p className="muted list-empty">
+              Aggiungi gli elfi, poi inviali a registrarsi con il loro link.
+            </p>
+          )}
           {!s.me && preparation && (
             <button
               className="button secondary full"
               disabled={busy}
               onClick={() =>
-                act(
-                  'add_member',
-                  { name: 'Organizzatore', self: true },
-                  'Sei anche tu tra i partecipanti. Puoi cambiare nome dal profilo.',
-                )
+                act('add_member', { name: 'Elfo', self: true }, 'Sei tra i partecipanti.')
               }
             >
-              <Plus size={16} />
-              Partecipo anch’io
+              Aggiungimi agli elfi
             </button>
           )}
-          <p className="field-help">
-            Gli inviti sono personali. Rigenerare un link revoca quello precedente e l’accesso
-            associato.
-          </p>
+          {demo && <p className="field-help">Gli inviti reali richiedono il database.</p>}
         </section>
         <div>
-          <section className="panel draw-panel">
-            <span className="stat-icon peach">
-              <Gift size={25} />
-            </span>
-            <h2>{preparation ? 'Diamo la colpa al caso' : 'Nomi estratti. Niente ricorsi.'}</h2>
-            <p>
-              {preparation
-                ? 'L’estrazione include solo i confermati e rispetta le esclusioni. Gli abbinamenti restano riservati.'
-                : 'Il sorteggio ha deciso. Gli abbinamenti sono fissi e questo pannello non mostra chi ha pescato chi.'}
-            </p>
-            <div className="draw-checklist">
-              <span>
-                <Check size={15} />
-                Nessuno estrae se stesso
-              </span>
-              <span>
-                <Check size={15} />
-                Un regalo fatto e uno ricevuto
-              </span>
-              <span>
-                <Check size={15} />
-                Esclusioni rispettate
-              </span>
-              <span>
-                <LockKeyhole size={15} />
-                Abbinamenti riservati
-              </span>
-            </div>
-            {preparation ? (
-              <button
-                className="button primary full"
-                disabled={busy || confirmed.length < 3}
-                onClick={() => setDialog('draw')}
-              >
-                <Gift size={17} />
-                Avvia l’estrazione
-              </button>
-            ) : event.status === 'drawn' ? (
-              <button
-                className="button secondary full"
-                disabled={busy}
-                onClick={() => setDialog('close')}
-              >
-                <CalendarCheck size={17} />
-                Concludi l’evento
-              </button>
-            ) : (
-              <span className="small-badge">Anche per quest’anno è andata</span>
-            )}
-            {preparation && confirmed.length < 3 && (
-              <small>Servono almeno 3 partecipanti confermati.</small>
-            )}
-          </section>
-          <section className="panel exclusions-panel">
-            <div className="section-heading">
-              <h2>Evitiamo i casi diplomatici</h2>
-              <ShieldCheck size={19} />
-            </div>
-            <p>Coppie, fratelli o abbinamenti da evitare. Meglio dirlo prima.</p>
+          <section className="panel exclusions-panel pair-panel">
+            <h2>Coppie escluse</h2>
+            <p>Questi elfi non si faranno il regalo a vicenda.</p>
             {preparation && (
-              <form onSubmit={addExclusion}>
-                <label>
-                  Chi fa il regalo
-                  <select
-                    aria-label="Donatore da escludere"
-                    value={giverId}
-                    onChange={(e) => setGiverId(e.target.value)}
-                    required
-                  >
-                    <option value="">Scegli un elfo</option>
-                    {s.members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Non può estrarre
-                  <select
-                    aria-label="Destinatario da escludere"
-                    value={receiverId}
-                    onChange={(e) => setReceiverId(e.target.value)}
-                    required
-                  >
-                    <option value="">Scegli un elfo</option>
-                    {s.members
-                      .filter((m) => m.id !== giverId)
-                      .map((m) => (
+              <form onSubmit={addPair}>
+                <div className="pair-selects">
+                  <label>
+                    Primo elfo
+                    <select
+                      value={first}
+                      required
+                      onChange={(e) => {
+                        setFirst(e.target.value)
+                        if (e.target.value === second) setSecond('')
+                      }}
+                    >
+                      <option value="">Scegli</option>
+                      {s.members.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.name}
                         </option>
                       ))}
-                  </select>
-                </label>
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={both}
-                    onChange={(e) => setBoth(e.target.checked)}
-                  />
-                  Vale anche nell’altro verso
-                </label>
-                <button className="button secondary full" disabled={busy}>
+                    </select>
+                  </label>
+                  <span className="pair-arrow" aria-hidden="true">
+                    ↔
+                  </span>
+                  <label>
+                    Secondo elfo
+                    <select value={second} required onChange={(e) => setSecond(e.target.value)}>
+                      <option value="">Scegli</option>
+                      {s.members
+                        .filter((m) => m.id !== first)
+                        .map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </div>
+                <button className="button secondary full" disabled={busy || s.members.length < 2}>
                   <Plus size={16} />
-                  Aggiungi esclusione
+                  Escludi coppia
                 </button>
               </form>
             )}
             <div className="exclusions-list">
-              {s.exclusions.map((e) => (
-                <div key={`${e.giverId}-${e.receiverId}`}>
+              {pairs.map((pair) => (
+                <div key={pair.giverId + ':' + pair.receiverId}>
                   <span>
-                    {s.members.find((m) => m.id === e.giverId)?.name} <b>→</b>{' '}
-                    {s.members.find((m) => m.id === e.receiverId)?.name}
+                    {memberNameFor(pair.giverId)} <b>{pair.both ? '↔' : '→'}</b>{' '}
+                    {memberNameFor(pair.receiverId)}
                   </span>
                   {preparation && (
                     <button
                       className="icon-button"
-                      aria-label="Rimuovi esclusione"
                       disabled={busy}
-                      onClick={() => act('remove_exclusion', { ...e }, 'Esclusione rimossa.')}
+                      aria-label={
+                        'Rimuovi coppia ' +
+                        memberNameFor(pair.giverId) +
+                        ' e ' +
+                        memberNameFor(pair.receiverId)
+                      }
+                      onClick={() => act('remove_exclusion', pair, 'Coppia rimossa.')}
                     >
-                      <X size={14} />
+                      <X size={15} />
                     </button>
                   )}
                 </div>
               ))}
             </div>
-            {!s.exclusions.length && (
-              <small>Nessuna esclusione: tutti possono estrarre tutti, tranne se stessi.</small>
+            {!pairs.length && <p className="field-help">Nessuna coppia esclusa.</p>}
+            {!preparation && (
+              <p className="field-help">
+                <LockKeyhole size={12} />
+                Regole bloccate dopo l’estrazione.
+              </p>
+            )}
+          </section>
+          <section className="panel draw-panel simple-draw">
+            <h2>Estrazione</h2>
+            {preparation ? (
+              <>
+                <p>
+                  {confirmed.length} confermati su {s.members.length} elfi.
+                </p>
+                <button
+                  className="button primary full"
+                  disabled={busy || confirmed.length < 3}
+                  onClick={() => setDialog('draw')}
+                >
+                  <Gift size={16} />
+                  Estrai i nomi
+                </button>
+                {confirmed.length < 3 && <small>Servono almeno 3 conferme.</small>}
+              </>
+            ) : (
+              <>
+                <p>Abbinamenti salvati e riservati.</p>
+                {event.status === 'drawn' && (
+                  <button
+                    className="button secondary full"
+                    disabled={busy}
+                    onClick={() => setDialog('close')}
+                  >
+                    Concludi il Natale
+                  </button>
+                )}
+              </>
             )}
           </section>
         </div>
       </div>
       {dialog === 'settings' && (
-        <Modal title="Impostazioni dell’evento" onClose={() => setDialog(null)}>
+        <Modal title="Impostazioni" onClose={() => setDialog(null)}>
           <EventForm key={event.id} event={event} onDone={() => setDialog(null)} />
         </Modal>
       )}
       {dialog === 'draw' && (
-        <Modal title="Ultima chiamata, poi si estrae." onClose={() => setDialog(null)}>
+        <Modal title="Estrarre i nomi?" onClose={() => setDialog(null)}>
           <p>
-            Parteciperanno <strong>{confirmed.length} elfi confermati</strong>.
-            {s.members.length > confirmed.length &&
-              ` Le ${s.members.length - confirmed.length} persone ancora in attesa resteranno escluse.`}
+            <strong>{confirmed.length} elfi confermati</strong>.
+            {s.members.length > confirmed.length && ' Chi non ha confermato resta fuori.'}
           </p>
-          <p>
-            Dopo l’estrazione non potrai aggiungere o rimuovere partecipanti, cambiare esclusioni o
-            estrarre di nuovo. Ogni nome resterà un segreto personale.
-          </p>
-          <div className="confirmation-list">
-            {confirmed.map((m) => (
-              <span key={m.id}>
-                <Check size={13} />
-                {m.name}
-              </span>
-            ))}
-          </div>
-          <div className="modal-actions">
-            <button className="button secondary" onClick={() => setDialog(null)}>
-              Ci penso ancora
-            </button>
-            <button
-              className="button primary"
-              disabled={busy}
-              onClick={async () => {
-                if (await act('draw', {}, 'Nomi estratti. Ora tocca fare acquisti.'))
-                  setDialog(null)
-              }}
-            >
-              {busy ? 'Il caso sta facendo il suo lavoro…' : 'Sì, estrai i nomi'}
-            </button>
-          </div>
-        </Modal>
-      )}
-      {dialog === 'close' && (
-        <Modal title="Archiviare anche questo Natale?" onClose={() => setDialog(null)}>
-          <p>
-            Vuoi segnare l’evento come concluso? I partecipanti potranno ancora consultare il
-            proprio destinatario. Gli abbinamenti resteranno riservati.
-          </p>
+          <p>Dopo l’estrazione partecipanti e coppie escluse non saranno modificabili.</p>
           <div className="modal-actions">
             <button className="button secondary" onClick={() => setDialog(null)}>
               Annulla
@@ -516,21 +394,39 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
               className="button primary"
               disabled={busy}
               onClick={async () => {
-                if (await act('close_event', {}, 'Evento concluso. Al prossimo Natale!'))
-                  setDialog(null)
+                if (await act('draw', {}, 'Nomi estratti.')) setDialog(null)
               }}
             >
-              Concludi evento
+              {busy ? 'Estrazione…' : 'Sì, estrai'}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {dialog === 'close' && (
+        <Modal title="Concludere il Natale?" onClose={() => setDialog(null)}>
+          <p>I partecipanti potranno ancora consultare il proprio destinatario.</p>
+          <div className="modal-actions">
+            <button className="button secondary" onClick={() => setDialog(null)}>
+              Annulla
+            </button>
+            <button
+              className="button primary"
+              disabled={busy}
+              onClick={async () => {
+                if (await act('close_event', {}, 'Evento concluso.')) setDialog(null)
+              }}
+            >
+              Concludi
             </button>
           </div>
         </Modal>
       )}
       {removeId && (
-        <Modal title="Rimuovere questo elfo?" onClose={() => setRemoveId(null)}>
-          <p>
-            {s.members.find((m) => m.id === removeId)?.name} non farà più parte di questo evento. Il
-            suo invito e le sue esclusioni saranno rimossi.
-          </p>
+        <Modal
+          title={'Rimuovere ' + memberNameFor(removeId) + '?'}
+          onClose={() => setRemoveId(null)}
+        >
+          <p>Il suo invito e le relative esclusioni saranno eliminati.</p>
           <div className="modal-actions">
             <button className="button secondary" onClick={() => setRemoveId(null)}>
               Annulla
@@ -539,34 +435,38 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
               className="button danger"
               disabled={busy}
               onClick={async () => {
-                if (await act('remove_member', { memberId: removeId }, 'Partecipante rimosso.'))
+                if (await act('remove_member', { memberId: removeId }, 'Elfo rimosso.'))
                   setRemoveId(null)
               }}
             >
-              Rimuovi partecipante
+              Rimuovi
             </button>
           </div>
         </Modal>
       )}
       {invite && (
-        <Modal title={`L’invito per ${invite.name}`} onClose={() => setInvite(null)}>
-          <p>
-            Condividi questo link soltanto con {invite.name}. Scade tra 7 giorni e può essere
-            accettato una sola volta.
-          </p>
+        <Modal title={'Invita ' + invite.name} onClose={() => setInvite(null)}>
+          <p>Link personale, valido 7 giorni. Si accetta dopo aver effettuato l’accesso.</p>
           <textarea
             className="invite-link"
             readOnly
             value={invite.url}
-            aria-label="Link personale di invito"
+            aria-label="Link di invito"
             onFocus={(e) => e.target.select()}
           />
-          <p className="field-help">
-            Il nuovo link sostituisce ogni invito e accesso precedente di questa persona.
-          </p>
-          <button className="button primary full" onClick={copyInvite}>
-            <Copy size={17} />
-            Copia il link
+          <button
+            className="button primary full"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(invite.url)
+                notify('Link copiato.')
+              } catch {
+                notify('Seleziona e copia il link.', true)
+              }
+            }}
+          >
+            <Copy size={16} />
+            Copia link
           </button>
         </Modal>
       )}

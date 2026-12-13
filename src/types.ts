@@ -1,4 +1,4 @@
-export type Page = 'village' | 'elves' | 'gift' | 'profile' | 'admin'
+export type Page = 'village' | 'gift' | 'profile' | 'admin'
 export type EventStatus = 'preparation' | 'drawn' | 'closed'
 export interface SantaEvent {
   id: string
@@ -18,6 +18,7 @@ export interface Member {
   nickname: string
   avatar: number
   confirmed: boolean
+  hasAccount?: boolean
 }
 export interface WishItem {
   id: string

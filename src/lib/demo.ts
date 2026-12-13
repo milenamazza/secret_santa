@@ -10,7 +10,8 @@ import {
 } from '../types'
 
 const KEY = 'casa-elfi-demo-v1'
-const defaultNote = 'Un regalo entro il budget. Il pranzo e i commenti dei parenti sono inclusi.'
+const defaultNote = ''
+const previousNote = 'Un regalo entro il budget. Il pranzo e i commenti dei parenti sono inclusi.'
 const legacyNote =
   'Un regalo pensato con il cuore, una tavolata lunghissima e la nostra solita voglia di stare insieme. Ci vediamo sotto l’albero!'
 const nicknames = [
@@ -64,6 +65,7 @@ function initial(): DemoStore {
     nickname: nicknames[i],
     avatar: i,
     confirmed: i < 6,
+    hasAccount: i < 6,
   }))
   const wishlists: Record<string, Wishlist> = {}
   for (const member of members)
@@ -101,13 +103,18 @@ function read(): DemoStore {
       ) {
         // Update only the old demo defaults; retain edits and all game data.
         for (const event of parsed.events) {
-          if (event.id === 'demo-christmas' && event.note === legacyNote) event.note = defaultNote
+          if (
+            event.id === 'demo-christmas' &&
+            (event.note === legacyNote || event.note === previousNote)
+          )
+            event.note = defaultNote
         }
         for (let i = 0; i < legacyNicknames.length; i++) {
           const member = parsed.members.find(
             (m) => m.id === `elf-${i}` && m.eventId === 'demo-christmas',
           )
           if (member?.nickname === legacyNicknames[i]) member.nickname = nicknames[i]
+          if (member && member.hasAccount === undefined) member.hasAccount = member.confirmed
         }
         return parsed
       }
@@ -191,6 +198,7 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
         nickname: '',
         avatar: 0,
         confirmed: true,
+        hasAccount: true,
       }
       store.members.push(member)
       store.viewerId = member.id
@@ -221,6 +229,7 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
         nickname: '',
         avatar: store.members.length % 8,
         confirmed: Boolean(payload.self),
+        hasAccount: Boolean(payload.self),
       })
       if (payload.self) store.viewerId = id
     }
@@ -257,7 +266,9 @@ export function demoAction(action: Action, payload: Record<string, unknown> = {}
     }
     if (action === 'remove_exclusion')
       store.exclusions[event.id] = (store.exclusions[event.id] ?? []).filter(
-        (e) => !(e.giverId === payload.giverId && e.receiverId === payload.receiverId),
+        (e) =>
+          !(e.giverId === payload.giverId && e.receiverId === payload.receiverId) &&
+          !(payload.both && e.giverId === payload.receiverId && e.receiverId === payload.giverId),
       )
     if (action === 'draw') {
       if (event.status !== 'preparation') throw new Error('L’estrazione è già stata effettuata.')

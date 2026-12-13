@@ -77,7 +77,8 @@ Deno.serve(async (request: Request) => {
       data: { user },
       error: authError,
     } = await userClient.auth.getUser(authorization.slice(7))
-    if (authError || !user) return reply({ error: 'Sessione scaduta. Rientra nel villaggio.' }, 401)
+    if (authError || !user || user.is_anonymous)
+      return reply({ error: 'Accedi con email e password.' }, 401)
     if (action === 'draw') {
       const { data: input, error } = await userClient.rpc('santa_action', {
         operation: 'draw_input',

@@ -17,10 +17,28 @@ export default defineConfig({
   ],
   webServer: process.env.ELFI_EXTERNAL_SERVER
     ? undefined
-    : {
-        command: 'npm run dev -- --port 5173 --strictPort',
-        url: 'http://127.0.0.1:5173',
-        reuseExistingServer: !process.env.CI,
-        timeout: 30000,
-      },
+    : [
+        {
+          command: 'npm run dev -- --port 5173 --strictPort',
+          url: 'http://127.0.0.1:5173',
+          reuseExistingServer: !process.env.CI,
+          timeout: 30000,
+          env: {
+            VITE_SUPABASE_URL: '',
+            VITE_SUPABASE_PUBLISHABLE_KEY: '',
+            VITE_TURNSTILE_SITE_KEY: '',
+          },
+        },
+        {
+          command: 'npm run dev -- --port 5175 --strictPort --bypass-lock',
+          url: 'http://127.0.0.1:5175',
+          reuseExistingServer: !process.env.CI,
+          timeout: 30000,
+          env: {
+            VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
+            VITE_SUPABASE_PUBLISHABLE_KEY: 'test-public-key',
+            VITE_TURNSTILE_SITE_KEY: '',
+          },
+        },
+      ],
 })

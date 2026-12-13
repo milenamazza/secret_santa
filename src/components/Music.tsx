@@ -63,7 +63,7 @@ function readPreference() {
     return true
   }
 }
-export function Music() {
+export function Music({ compact = false }: { compact?: boolean }) {
   const [enabled, setEnabled] = useState(readPreference)
   const [playing, setPlaying] = useState(false)
   const [volume, setVolume] = useState(0.18)
@@ -174,18 +174,18 @@ export function Music() {
     else stop()
   }
   return (
-    <div className="music-player">
+    <div className={`music-player ${compact ? 'compact-music' : ''}`}>
       <div className={`music-symbol ${playing ? 'playing' : ''}`}>
         <Music2 size={17} />
       </div>
       <div className="music-copy">
-        <strong>Natale in sottofondo</strong>
+        <strong>Musica di Natale</strong>
         <span>
           {playing
-            ? 'Jingle Bells · volume civile'
+            ? 'Jingle Bells'
             : enabled
               ? 'La musica parte al primo tocco'
-              : 'Silenzio. Scelta rispettabile.'}
+              : 'Musica disattivata'}
         </span>
       </div>
       <button

@@ -17,7 +17,7 @@ export function WishList({ wishlist }: { wishlist: Wishlist }) {
         <div className="wish-preference">
           <Sparkles size={17} />
           <div>
-            <strong>Meglio evitare</strong>
+            <strong>Da evitare</strong>
             <p>{wishlist.avoid}</p>
           </div>
         </div>
@@ -40,7 +40,7 @@ export function WishList({ wishlist }: { wishlist: Wishlist }) {
         </div>
       ))}
       {!wishlist.likes && !wishlist.avoid && !wishlist.items.length && (
-        <p className="muted">Wishlist vuota. Qui qualcuno si fida parecchio del tuo intuito.</p>
+        <p className="muted">Nessun desiderio aggiunto.</p>
       )}
     </div>
   )

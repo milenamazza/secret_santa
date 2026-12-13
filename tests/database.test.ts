@@ -8,7 +8,9 @@ let db: PGlite
 const owner = randomUUID(),
   guest = randomUUID(),
   third = randomUUID(),
-  outsider = randomUUID()
+  outsider = randomUUID(),
+  anonymous = randomUUID(),
+  unverified = randomUUID()
 async function asUser(user: string | null, role = 'authenticated') {
   await db.exec('reset role')
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user ?? ''])
@@ -50,7 +52,7 @@ async function fixture() {
     await action('mint_invite', { eventId, memberId, tokenHash: char.repeat(64) })
     await asUser(user)
     await action('redeem_invite', { tokenHash: char.repeat(64) })
-    await action('confirm', { eventId, confirmed: true })
+    expect((await snapshot(eventId)).me.confirmed).toBe(true)
   }
   await asUser(owner)
   return { eventId, second, last, me: s.me.id }
@@ -83,9 +85,19 @@ beforeAll(async () => {
       'utf8',
     ),
   )
+  await db.exec(
+    await readFile(
+      new URL('../supabase/migrations/202612130002_password_accounts.sql', import.meta.url),
+      'utf8',
+    ),
+  )
   await db.query(
-    'insert into auth.users(id,is_anonymous,email_confirmed_at) values ($1,false,now()),($2,true,null),($3,true,null),($4,false,now())',
+    'insert into auth.users(id,is_anonymous,email_confirmed_at) values ($1,false,now()),($2,false,now()),($3,false,now()),($4,false,now())',
     [owner, guest, third, outsider],
+  )
+  await db.query(
+    'insert into auth.users(id,is_anonymous,email_confirmed_at) values ($1,true,null),($2,false,null)',
+    [anonymous, unverified],
   )
 }, 60000)
 afterAll(async () => {
@@ -113,10 +125,40 @@ describe('database authorization and invitations', () => {
     expect((await snapshot()).events).toEqual([])
   })
   it('requires a verified email account to create an event', async () => {
-    await asUser(guest)
+    await asUser(anonymous)
     await expect(
       action('create_event', { title: 'Fake', year: 2026, budget: 20, date: '2026-12-25' }),
     ).rejects.toThrow('email verificata')
+  })
+  it('rejects anonymous and unverified identities on all public data operations', async () => {
+    for (const id of [anonymous, unverified]) {
+      await asUser(id)
+      await expect(snapshot()).rejects.toThrow('email verificata')
+      await expect(action('redeem_invite', { tokenHash: 'a'.repeat(64) })).rejects.toThrow(
+        'email verificata',
+      )
+      await expect(
+        db.query("select private.santa_action('create_event','{}'::jsonb)"),
+      ).rejects.toThrow('permission denied')
+    }
+  })
+  it('only lets the creator add and remove symmetric exclusion pairs', async () => {
+    const { eventId, me, second } = await fixture()
+    await asUser(guest)
+    await expect(
+      action('add_exclusion', { eventId, giverId: me, receiverId: second, both: true }),
+    ).rejects.toThrow('Solo l’organizzatore')
+    await asUser(owner)
+    await action('add_exclusion', { eventId, giverId: me, receiverId: second, both: true })
+    expect((await snapshot(eventId)).exclusions).toHaveLength(2)
+    await asUser(guest)
+    await expect(
+      action('remove_exclusion', { eventId, giverId: me, receiverId: second, both: true }),
+    ).rejects.toThrow('Solo l’organizzatore')
+    await asUser(owner)
+    expect((await snapshot(eventId)).exclusions).toHaveLength(2)
+    await action('remove_exclusion', { eventId, giverId: me, receiverId: second, both: true })
+    expect((await snapshot(eventId)).exclusions).toHaveLength(0)
   })
   it('keeps events isolated and forbids organizer actions by guests', async () => {
     const { eventId } = await fixture()
