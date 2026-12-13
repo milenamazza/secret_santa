@@ -47,6 +47,58 @@ const checks = [
           ) ?? [],
       }),
     )
+    const latest = data.workflow_runs?.[0]
+    if (latest?.conclusion === 'failure') {
+      const jobsResponse = await get(api + `/actions/runs/${latest.id}/jobs`)
+      const jobs = await jobsResponse.json()
+      console.log(
+        JSON.stringify({
+          check: 'failed_jobs',
+          status: jobsResponse.status,
+          jobs:
+            jobs.jobs
+              ?.filter((job) => job.conclusion === 'failure')
+              .map((job) => ({
+                id: job.id,
+                name: job.name,
+                url: job.html_url,
+                steps: job.steps
+                  ?.filter((step) => step.conclusion === 'failure')
+                  .map((step) => step.name),
+              })) ?? [],
+        }),
+      )
+      for (const job of jobs.jobs?.filter((job) => job.conclusion === 'failure') ?? []) {
+        if (!job.check_run_url) continue
+        const annotationResponse = await get(job.check_run_url + '/annotations')
+        const annotations = await annotationResponse.json()
+        console.log(
+          JSON.stringify({
+            check: 'deployment_errors',
+            status: annotationResponse.status,
+            messages: Array.isArray(annotations) ? annotations.map((entry) => entry.message) : [],
+          }),
+        )
+        const blocked = Array.isArray(annotations)
+          ? annotations
+              .map((entry) => entry.message)
+              .join('\n')
+              .match(/Please cancel ([0-9a-f]{40})/)?.[1]
+          : null
+        if (blocked) {
+          const blockedResponse = await get(api + `/pages/deployments/${blocked}`)
+          const blockedStatus = await blockedResponse.json()
+          console.log(
+            JSON.stringify({
+              check: 'blocking_deployment',
+              commit: blocked.slice(0, 7),
+              status: blockedResponse.status,
+              state: blockedStatus.status,
+            }),
+          )
+        }
+      }
+    }
   },
 ]
 for (const result of await Promise.allSettled(checks.map((check) => check()))) {
