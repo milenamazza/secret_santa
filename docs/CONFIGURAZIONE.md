@@ -1,6 +1,6 @@
 ﻿# Collegare Supabase
 
-L'interfaccia e il codice sono pronti. Il progetto remoto non è ancora collegato.
+Questa guida descrive la configurazione completa. Lo stato del progetto è in [STATO_CONFIGURAZIONE.md](STATO_CONFIGURAZIONE.md).
 
 ## Cosa serve da parte tua
 
@@ -16,8 +16,9 @@ Su un progetto nuovo, esegui nell'SQL Editor i file seguenti, in quest'ordine:
 
 1. supabase/migrations/202612130001_initial.sql
 2. supabase/migrations/202612130002_password_accounts.sql
+3. supabase/migrations/202612130003_lock_claimed_invitations.sql
 
-Eseguili una sola volta. Se avevi già applicato il primo file, esegui solo il secondo.
+Eseguili una sola volta. Se hai già applicato i primi due file, esegui solo il terzo: blocca la rigenerazione degli inviti per gli account già associati. Chi ha già accettato usa accesso o recupero password.
 
 Con una CLI Supabase collegata, puoi invece gestire lo storico ed esaminare le modifiche remote prima di applicarle:
 
@@ -97,7 +98,7 @@ I test locali verificano codice SQL e flussi del client con servizi simulati. Em
 
 ## Se avevi già usato la versione precedente
 
-Un account email già esistente può impostare la password tramite **Password dimenticata?**. Un partecipante della vecchia modalità anonima deve creare un account email e ricevere un nuovo invito: l'associazione viene trasferita allo stesso posto, conservando wishlist e abbinamento.
+Un account email già esistente può impostare la password tramite **Password dimenticata?**. Dopo l'accettazione dell'invito, il partecipante resta associato al suo account: il creatore non può trasferirlo a un altro account rigenerando il link.
 
 La seconda migrazione non permette più agli utenti anonimi di leggere o modificare dati. Il creatore può rigenerare l'invito per i vecchi posti che non hanno ancora un account verificato.
 

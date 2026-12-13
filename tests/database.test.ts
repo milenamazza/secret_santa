@@ -68,6 +68,11 @@ async function draw(eventId: string, pairsOverride?: unknown, revisionOverride?:
   )
   return { data: result.rows[0].data, pairs: pairs as { giverId: string; receiverId: string }[] }
 }
+async function unclaimedMember(eventId: string) {
+  await asUser(owner)
+  await action('add_member', { eventId, name: 'Nuovo elfo' })
+  return (await snapshot(eventId)).members.find((m: any) => m.name === 'Nuovo elfo').id as string
+}
 beforeAll(async () => {
   db = new PGlite()
   await db.exec(`
@@ -88,6 +93,12 @@ beforeAll(async () => {
   await db.exec(
     await readFile(
       new URL('../supabase/migrations/202612130002_password_accounts.sql', import.meta.url),
+      'utf8',
+    ),
+  )
+  await db.exec(
+    await readFile(
+      new URL('../supabase/migrations/202612130003_lock_claimed_invitations.sql', import.meta.url),
       'utf8',
     ),
   )
@@ -196,30 +207,37 @@ describe('database authorization and invitations', () => {
     expect(JSON.stringify(s)).not.toContain(owner)
     expect(s.me.name).toBe('Il mio nome')
   })
-  it('invalidates old access on invite regeneration and preserves the participant', async () => {
-    const { eventId, second } = await fixture()
+  it('replaces only unused invitations and keeps the participant identity', async () => {
+    const { eventId } = await fixture()
+    const second = await unclaimedMember(eventId)
     await asUser(owner)
+    await action('mint_invite', { eventId, memberId: second, tokenHash: 'f'.repeat(64) })
     await action('mint_invite', { eventId, memberId: second, tokenHash: 'c'.repeat(64) })
-    await asUser(guest)
+    await asUser(outsider)
+    await expect(action('redeem_invite', { tokenHash: 'f'.repeat(64) })).rejects.toThrow(
+      'non valido',
+    )
     await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
     await action('redeem_invite', { tokenHash: 'c'.repeat(64) })
     expect((await snapshot(eventId)).me.id).toBe(second)
     expect((await snapshot(eventId)).me.confirmed).toBe(true)
   })
   it('rejects expired invitations without associating an identity', async () => {
-    const { eventId, second } = await fixture()
+    const { eventId } = await fixture()
+    const second = await unclaimedMember(eventId)
     await asUser(owner)
     await action('mint_invite', { eventId, memberId: second, tokenHash: 'd'.repeat(64) })
     await db.exec('reset role')
     await db.exec(
       "update private.invitations set expires_at=now()-interval '1 minute' where token_hash=repeat('d',64)",
     )
-    await asUser(guest)
+    await asUser(outsider)
     await expect(action('redeem_invite', { tokenHash: 'd'.repeat(64) })).rejects.toThrow('scaduto')
     await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
   })
   it('does not let a user take two identities in the same event', async () => {
-    const { eventId, last } = await fixture()
+    const { eventId } = await fixture()
+    const last = await unclaimedMember(eventId)
     await asUser(owner)
     await action('mint_invite', { eventId, memberId: last, tokenHash: 'e'.repeat(64) })
     await asUser(guest)
@@ -229,6 +247,31 @@ describe('database authorization and invitations', () => {
   })
 })
 describe('secret draw and wishlist privacy', () => {
+  it('cannot replace an accepted account through invitations before or after the draw', async () => {
+    const { eventId, second } = await fixture()
+    await asUser(guest)
+    await action('save_wishlist', {
+      eventId,
+      wishlist: { likes: 'Private guest wishes', avoid: '', items: [] },
+    })
+    for (const drawn of [false, true]) {
+      if (drawn) await draw(eventId)
+      await asUser(owner)
+      await expect(
+        action('mint_invite', { eventId, memberId: second, tokenHash: 'c'.repeat(64) }),
+      ).rejects.toThrow('account')
+      await asUser(outsider)
+      await expect(action('redeem_invite', { tokenHash: 'c'.repeat(64) })).rejects.toThrow(
+        'non valido',
+      )
+      await expect(snapshot(eventId)).rejects.toThrow('non disponibile')
+      await asUser(guest)
+      const current = await snapshot(eventId)
+      expect(current.me.id).toBe(second)
+      expect(current.wishlist.likes).toBe('Private guest wishes')
+      expect(Boolean(current.recipient)).toBe(drawn)
+    }
+  })
   it('only exposes own wishlist and assigned recipient wishlist, even to organizer', async () => {
     const { eventId } = await fixture()
     for (const [user, secret] of [

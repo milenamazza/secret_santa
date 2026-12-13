@@ -24,6 +24,11 @@ for (const [label, path, options] of [
     { method: 'POST', body: JSON.stringify({ requested_event: null }) },
   ],
   ['function', '/functions/v1/quick-function', {}],
+  ...['events', 'participants', 'wishlists', 'exclusions'].map((table) => [
+    `table:${table}`,
+    `/rest/v1/${table}?select=*&limit=0`,
+    {},
+  ]),
 ]) {
   try {
     const response = await fetch(url + path, {

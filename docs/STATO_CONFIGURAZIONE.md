@@ -11,7 +11,11 @@ Progetto Supabase: xwszbumyiiqvscdlyfbb.
 - La lettura dello snapshot senza login è respinta dal database.
 - La funzione è pubblicata come quick-function. L'endpoint risponde ed è stato verificato in sola lettura; il frontend usa ora questo nome.
 
-Il prossimo passaggio è configurare le variabili GitHub Actions e pubblicare Pages. Per aggiornare in seguito quick-function, il file unico per l'editor è docs/santa-da-incollare.ts, generato dai sorgenti con:
+Le due variabili GitHub Actions sono state aggiunte dall'utente. Pages non è ancora attivo: il repository privato richiede un piano compatibile oppure il passaggio a pubblico.
+
+Prima della pubblicazione resta da eseguire nell'SQL Editor SOLO 202612130003_lock_claimed_invitations.sql. La correzione impedisce al creatore di scollegare un account già associato rigenerandone l'invito; è stata verificata localmente, ma non è ancora applicata al database remoto. Resoconto: SICUREZZA.md.
+
+Per aggiornare in seguito quick-function, il file unico per l'editor è docs/santa-da-incollare.ts, generato dai sorgenti con:
 
 ```text
 node scripts/prepare-dashboard.mjs https://milenamazza.github.io/secret_santa/
@@ -21,4 +25,4 @@ Il file contiene già l'indirizzo pubblico come valore predefinito. Il segreto S
 
 Nel pannello della funzione disattivare Verify JWT with legacy secret: la funzione verifica autonomamente il bearer token con auth.getUser e controlla i permessi nel database.
 
-Restano inoltre da configurare le variabili GitHub Actions, pubblicare Pages e verificare l'invio delle email agli account di famiglia.
+Restano inoltre da pubblicare Pages e verificare l'invio delle email agli account di famiglia.
