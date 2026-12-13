@@ -1,0 +1,150 @@
+import { createClient } from '@supabase/supabase-js'
+import { drawAssignments } from '../_shared/draw.ts'
+
+const siteUrl = Deno.env.get('SITE_URL') ?? ''
+const allowedOrigin = siteUrl ? new URL(siteUrl).origin : ''
+const cors = {
+  'Access-Control-Allow-Origin': allowedOrigin,
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  Vary: 'Origin',
+}
+const reply = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  })
+async function hash(token: string) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
+  return [...new Uint8Array(bytes)].map((v) => v.toString(16).padStart(2, '0')).join('')
+}
+const allowed = new Set([
+  'create_event',
+  'update_event',
+  'add_member',
+  'remove_member',
+  'update_profile',
+  'confirm',
+  'save_wishlist',
+  'add_exclusion',
+  'remove_exclusion',
+  'draw',
+  'close_event',
+  'mint_invite',
+  'redeem_invite',
+])
+Deno.serve(async (request: Request) => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+  if (request.method !== 'POST') return reply({ error: 'Metodo non supportato.' }, 405)
+  if (!siteUrl)
+    return reply({ error: 'Il sito non è ancora configurato. Manca SITE_URL sul backend.' }, 503)
+  const origin = request.headers.get('Origin')
+  if (origin && origin !== allowedOrigin) return reply({ error: 'Origine non consentita.' }, 403)
+  const authorization = request.headers.get('Authorization')
+  if (!authorization?.startsWith('Bearer '))
+    return reply({ error: 'Accedi prima di continuare.' }, 401)
+  try {
+    // Limit actual streamed bytes too; Content-Length alone is untrusted.
+    const reader = request.body?.getReader()
+    if (!reader) return reply({ error: 'Richiesta vuota.' }, 400)
+    let length = 0
+    const chunks: Uint8Array[] = []
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      length += value.length
+      if (length > 32768) {
+        await reader.cancel()
+        return reply({ error: 'Richiesta troppo grande.' }, 413)
+      }
+      chunks.push(value)
+    }
+    const bytes = new Uint8Array(length)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.length
+    }
+    const { action, payload = {} } = JSON.parse(new TextDecoder().decode(bytes))
+    if (!allowed.has(action) || !payload || typeof payload !== 'object' || Array.isArray(payload))
+      return reply({ error: 'Richiesta non valida.' }, 400)
+    const url = Deno.env.get('SUPABASE_URL')!
+    const userClient = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false },
+    })
+    const {
+      data: { user },
+      error: authError,
+    } = await userClient.auth.getUser(authorization.slice(7))
+    if (authError || !user) return reply({ error: 'Sessione scaduta. Rientra nel villaggio.' }, 401)
+    if (action === 'draw') {
+      const { data: input, error } = await userClient.rpc('santa_action', {
+        operation: 'draw_input',
+        payload: { eventId: payload.eventId },
+      })
+      if (error) throw error
+      const pairs = drawAssignments(input.members, input.exclusions)
+      const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+        auth: { persistSession: false },
+      })
+      const { data, error: commitError } = await admin.rpc('santa_commit_draw', {
+        requested_event: payload.eventId,
+        actor: user.id,
+        expected_revision: input.revision,
+        pairs,
+      })
+      if (commitError) throw commitError
+      return reply(data)
+    }
+    if (action === 'mint_invite') {
+      const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
+        v.toString(16).padStart(2, '0'),
+      ).join('')
+      const { data, error } = await userClient.rpc('santa_action', {
+        operation: action,
+        payload: {
+          eventId: payload.eventId,
+          memberId: payload.memberId,
+          tokenHash: await hash(token),
+        },
+      })
+      if (error) throw error
+      const invite = new URL(siteUrl)
+      invite.hash = `invite=${token}`
+      return reply({ ...data, inviteUrl: invite.toString() })
+    }
+    if (action === 'redeem_invite') {
+      if (typeof payload.token !== 'string' || !/^[0-9a-f]{64}$/.test(payload.token))
+        return reply({ error: 'Link di invito non valido.' }, 400)
+      const { data, error } = await userClient.rpc('santa_action', {
+        operation: action,
+        payload: { tokenHash: await hash(payload.token) },
+      })
+      if (error) throw error
+      return reply(data)
+    }
+    const { data, error } = await userClient.rpc('santa_action', { operation: action, payload })
+    if (error) throw error
+    return reply(data)
+  } catch (error) {
+    // Never log tokens, profiles, or assignment graphs.
+    const err = error as { code?: string; message?: string }
+    const message =
+      err.code === '23505'
+        ? 'Un dato è già presente o l’operazione è già stata completata.'
+        : err.code === '23514' ||
+            err.code === '22P02' ||
+            err.code === '22007' ||
+            err.code === '23502'
+          ? 'Controlla i dati inseriti: un valore non è valido.'
+          : err.code === '23503'
+            ? 'Un partecipante non appartiene a questo evento.'
+            : error instanceof SyntaxError
+              ? 'Richiesta non valida.'
+              : err.code === 'P0001' || (error instanceof Error && !err.code)
+                ? err.message
+                : 'Operazione non riuscita. Riprova tra un momento.'
+    return reply({ error: message }, 400)
+  }
+})
