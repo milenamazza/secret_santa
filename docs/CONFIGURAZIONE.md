@@ -57,6 +57,10 @@ I link di partecipazione vengono condivisi manualmente dal creatore, per esempio
 
 ### Verifica anti-bot
 
+Prima verifica anche l'invio email: il servizio incluso di Supabase è limitato attualmente a due messaggi l'ora e agli indirizzi dei membri del team, su ogni piano. Configura SMTP per le registrazioni dei familiari. [Limiti ufficiali](https://supabase.com/docs/guides/auth/rate-limits).
+
+Se compare `over_email_send_rate_limit`, è stato raggiunto un limite di invio email; `over_request_rate_limit` indica invece troppi tentativi ravvicinati. Il sito distingue questi casi senza promettere che basti un minuto. L'accesso di un account già creato non verifica che l'invio delle email di nuova registrazione funzioni. Apri **Authentication → Emails → SMTP Settings** (percorso diretto `/auth/smtp`) per controllare se l'invio personalizzato è configurato.
+
 Il sito supporta Turnstile sulle schermate di accesso. Se lo abiliti in Supabase Auth, configura lì la chiave segreta e imposta nel frontend solo VITE_TURNSTILE_SITE_KEY. Registra gli hostname usati dal sito nel widget Cloudflare.
 
 CAPTCHA e relativa site key vanno abilitati insieme; non mettere la chiave segreta nel frontend. [Widget Turnstile](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/).

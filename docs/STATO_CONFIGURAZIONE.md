@@ -32,3 +32,5 @@ Il file contiene già l'indirizzo pubblico come valore predefinito. Il segreto S
 Nel pannello della funzione disattivare Verify JWT with legacy secret: la funzione verifica autonomamente il bearer token con auth.getUser e controlla i permessi nel database.
 
 Resta da verificare l'invio delle email agli account di famiglia. L'esecuzione delle migrazioni recenti e l'aggiornamento della funzione Edge non sono stati confermati esplicitamente dall'utente; la verifica della versione pubblicata riguarda il frontend.
+
+Nuovo problema segnalato: durante la registrazione altri utenti vedono il messaggio di attesa. Il vecchio frontend mostrava lo stesso "un minuto" sia per il limite di invio email sia per il limite di richieste. I messaggi sono stati distinti e verificati con tre prove browser simulate (quota email, quota richieste, indirizzo non autorizzato), senza inviare email o creare account reali. Lo stato SMTP non è ancora noto: l'utente ha confermato soltanto di avere effettuato l'accesso prima delle modifiche, cosa che non verifica la consegna delle email di registrazione. Il prossimo passaggio è controllare `/auth/smtp` nel pannello del progetto.

@@ -9,8 +9,12 @@ export function authMessage(error: unknown) {
   if (code === 'email_not_confirmed') return 'Conferma prima il tuo indirizzo email.'
   if (code === 'weak_password') return 'Scegli una password di almeno 8 caratteri.'
   if (code === 'captcha_failed') return 'Ripeti la verifica e riprova.'
-  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit')
-    return 'Attendi un minuto prima di riprovare.'
+  if (code === 'over_email_send_rate_limit')
+    return 'Il servizio email ha raggiunto il limite di invio. Riprova più tardi o avvisa chi organizza.'
+  if (code === 'over_request_rate_limit')
+    return 'Troppi tentativi ravvicinati. Attendi qualche minuto prima di riprovare.'
+  if (code === 'email_address_not_authorized')
+    return 'Questo indirizzo non può ancora ricevere le email di conferma. Avvisa chi organizza.'
   if (code === 'same_password') return 'Scegli una password diversa dalla precedente.'
   if (code === 'session_not_found' || code === 'reauthentication_needed')
     return 'Accedi di nuovo per modificare la password.'

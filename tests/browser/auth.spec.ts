@@ -81,6 +81,7 @@ async function backend(page: Page) {
     passwordUpdated: false,
     recoverySent: false,
     signups: 0,
+    signupError: null as string | null,
     codeJoins: 0,
     organizer: false,
     code: sharedCode,
@@ -124,6 +125,15 @@ async function backend(page: Page) {
     if (url.pathname === '/auth/v1/signup') {
       state.signups++
       expect(body?.password).toBe('Test-password-123!')
+      if (state.signupError)
+        return reply(
+          {
+            code: state.signupError,
+            error_code: state.signupError,
+            msg: 'Test registration error',
+          },
+          state.signupError === 'email_address_not_authorized' ? 400 : 429,
+        )
       return reply(user)
     }
     if (url.pathname === '/auth/v1/logout') return reply({})
@@ -190,6 +200,31 @@ async function login(page: Page, password = 'Test-password-123!') {
   await page.getByLabel('Email', { exact: true }).fill(user.email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Entra', exact: true }).click()
+}
+
+for (const [code, expected] of [
+  ['over_email_send_rate_limit', 'Il servizio email ha raggiunto il limite di invio.'],
+  ['over_request_rate_limit', 'Troppi tentativi ravvicinati.'],
+  [
+    'email_address_not_authorized',
+    'Questo indirizzo non può ancora ricevere le email di conferma.',
+  ],
+]) {
+  test(`registration limits: ${code}`, async ({ page }) => {
+    const state = await backend(page)
+    state.signupError = code
+    await page.goto(app)
+    await page.getByRole('button', { name: 'Registrati', exact: true }).click()
+    await page.getByLabel('Email', { exact: true }).fill(user.email)
+    await page.getByLabel('Password', { exact: true }).fill('Test-password-123!')
+    await page.getByRole('button', { name: 'Crea account', exact: true }).click()
+    await expect(page.getByRole('alert')).toContainText(expected)
+    await expect(
+      page.getByRole('heading', { name: 'Crea il tuo account', exact: true }),
+    ).toBeVisible()
+    expect(state.signups).toBe(1)
+    expect(state.unexpected).toEqual([])
+  })
 }
 
 test('real account client: password login, reload, logout and return', async ({ page }) => {
