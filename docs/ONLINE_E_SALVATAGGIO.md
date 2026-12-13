@@ -22,7 +22,7 @@ Tutti accedono con email e password. Per le email di conferma e recupero dei cug
 
 1. Crea un repository GitHub vuoto, per esempio casa-degli-elfi.
 2. Collega il repository locale a quello remoto e invia i commit.
-3. Configura Supabase seguendo la guida: entrambe le migrazioni, Auth con password, email e funzione santa.
+3. Configura Supabase seguendo la guida: entrambe le migrazioni, Auth con password, email e funzione quick-function.
 4. Nelle impostazioni GitHub Pages scegli **GitHub Actions**.
 5. Nelle variabili Actions configura VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY. Aggiungi VITE_TURNSTILE_SITE_KEY se lo usi.
 6. Aggiorna gli indirizzi in Supabase con il percorso pubblico definitivo.

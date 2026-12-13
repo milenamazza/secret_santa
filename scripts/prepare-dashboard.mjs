@@ -14,9 +14,9 @@ if (
   throw new Error('Usa HTTPS per il sito pubblico.')
 
 const draw = await readFile(new URL('supabase/functions/_shared/draw.ts', root), 'utf8')
-const original = await readFile(new URL('supabase/functions/santa/index.ts', root), 'utf8')
+const original = await readFile(new URL('supabase/functions/quick-function/index.ts', root), 'utf8')
 const config = JSON.parse(
-  await readFile(new URL('supabase/functions/santa/deno.json', root), 'utf8'),
+  await readFile(new URL('supabase/functions/quick-function/deno.json', root), 'utf8'),
 )
 const sdk = config.imports['@supabase/supabase-js']
 const handler = original
@@ -29,7 +29,7 @@ const handler = original
 if (handler.includes('../_shared/')) throw new Error('Import relativo non risolto.')
 const output =
   '// Generato dai sorgenti testati: non modificare direttamente.\n' +
-  '// Dashboard: nome funzione santa; Verify JWT with legacy secret disattivato.\n' +
+  '// Dashboard: nome funzione quick-function; Verify JWT with legacy secret disattivato.\n' +
   '// Il bearer token viene comunque verificato con auth.getUser a ogni operazione.\n' +
   `import { createClient } from '${sdk}'\n\n` +
   draw +

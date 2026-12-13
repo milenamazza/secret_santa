@@ -9,9 +9,9 @@ Progetto Supabase: xwszbumyiiqvscdlyfbb.
 - URL e chiave pubblicabile salvati in .env.local, escluso da Git.
 - Verifica diretta effettuata: Auth risponde correttamente, registrazione abilitata e conferma email richiesta.
 - La lettura dello snapshot senza login è respinta dal database.
-- La funzione santa non è ancora distribuita: l'endpoint restituisce NOT_FOUND.
+- La funzione è pubblicata come quick-function. L'endpoint risponde ed è stato verificato in sola lettura; il frontend usa ora questo nome.
 
-Il prossimo passaggio è distribuire santa dall'editor di Supabase. Il file unico per l'editor è docs/santa-da-incollare.ts, generato dai sorgenti con:
+Il prossimo passaggio è configurare le variabili GitHub Actions e pubblicare Pages. Per aggiornare in seguito quick-function, il file unico per l'editor è docs/santa-da-incollare.ts, generato dai sorgenti con:
 
 ```text
 node scripts/prepare-dashboard.mjs https://milenamazza.github.io/secret_santa/

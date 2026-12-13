@@ -1,6 +1,6 @@
 project_id = "casa-degli-elfi"
 
-[functions.santa]
+[functions.quick-function]
 # Authentication is checked explicitly with auth.getUser for every request.
 # This supports both legacy and modern Supabase JWT signing keys.
 verify_jwt = false

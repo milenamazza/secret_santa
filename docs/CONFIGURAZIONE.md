@@ -58,11 +58,11 @@ CAPTCHA e relativa site key vanno abilitati insieme; non mettere la chiave segre
 
 ## 3. Distribuisci la funzione server
 
-La funzione si chiama santa. Da questa cartella, con CLI collegata al progetto:
+La funzione pubblicata nel progetto si chiama quick-function. Da questa cartella, con CLI collegata al progetto:
 
 ```text
 supabase secrets set SITE_URL=http://127.0.0.1:5173/
-supabase functions deploy santa
+supabase functions deploy quick-function
 ```
 
 Le variabili SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY sono disponibili nel runtime hosted di Supabase. Non vanno copiate nelle variabili VITE.

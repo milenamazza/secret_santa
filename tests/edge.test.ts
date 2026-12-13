@@ -23,7 +23,7 @@ beforeAll(async () => {
       handler = callback
     },
   })
-  await import('../supabase/functions/santa/index')
+  await import('../supabase/functions/quick-function/index')
 })
 beforeEach(() => {
   vi.clearAllMocks()
@@ -37,7 +37,7 @@ beforeEach(() => {
   mocks.adminRpc.mockResolvedValue({ data: { eventId: 'event-test' }, error: null })
 })
 function request(body: unknown, headers: Record<string, string> = {}) {
-  return new Request('https://test.supabase.co/functions/v1/santa', {
+  return new Request('https://test.supabase.co/functions/v1/quick-function', {
     method: 'POST',
     headers: {
       Authorization: 'Bearer valid-session',
@@ -59,11 +59,13 @@ describe('Edge Function request boundary', () => {
   })
   it('handles preflight and rejects wrong methods without running operations', async () => {
     const preflight = await handler(
-      new Request('https://test/functions/v1/santa', { method: 'OPTIONS' }),
+      new Request('https://test/functions/v1/quick-function', { method: 'OPTIONS' }),
     )
     expect(preflight.status).toBe(204)
     expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe('https://family.example')
-    expect((await handler(new Request('https://test/functions/v1/santa'))).status).toBe(405)
+    expect((await handler(new Request('https://test/functions/v1/quick-function'))).status).toBe(
+      405,
+    )
     expect(mocks.userRpc).not.toHaveBeenCalled()
   })
   it('requires a valid bearer session and an allowed browser origin', async () => {

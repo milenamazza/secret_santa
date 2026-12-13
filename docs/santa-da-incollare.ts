@@ -1,5 +1,5 @@
 // Generato dai sorgenti testati: non modificare direttamente.
-// Dashboard: nome funzione santa; Verify JWT with legacy secret disattivato.
+// Dashboard: nome funzione quick-function; Verify JWT with legacy secret disattivato.
 // Il bearer token viene comunque verificato con auth.getUser a ogni operazione.
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 

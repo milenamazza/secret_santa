@@ -13,7 +13,9 @@ export async function fetchSnapshot(eventId?: string): Promise<Snapshot> {
 }
 export async function backendAction(action: Action, payload: Record<string, unknown>) {
   if (!supabase) throw new Error('Backend non configurato.')
-  const { data, error } = await supabase.functions.invoke('santa', { body: { action, payload } })
+  const { data, error } = await supabase.functions.invoke('quick-function', {
+    body: { action, payload },
+  })
   if (error) {
     let message = 'Operazione non riuscita. Riprova tra un momento.'
     try {

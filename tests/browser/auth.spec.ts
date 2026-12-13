@@ -133,7 +133,7 @@ async function backend(page: Page) {
     }
     if (url.pathname === '/rest/v1/rpc/santa_snapshot')
       return reply(state.joined ? family() : blank)
-    if (url.pathname === '/functions/v1/santa') {
+    if (url.pathname === '/functions/v1/quick-function') {
       expect(body?.action).toBe('redeem_invite')
       expect(body?.payload?.token).toBe('a'.repeat(64))
       state.joined = true

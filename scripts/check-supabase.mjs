@@ -23,7 +23,7 @@ for (const [label, path, options] of [
     '/rest/v1/rpc/santa_snapshot',
     { method: 'POST', body: JSON.stringify({ requested_event: null }) },
   ],
-  ['function', '/functions/v1/santa', {}],
+  ['function', '/functions/v1/quick-function', {}],
 ]) {
   try {
     const response = await fetch(url + path, {
