@@ -10,6 +10,29 @@ import {
 } from '../types'
 
 const KEY = 'casa-elfi-demo-v1'
+const defaultNote = 'Un regalo entro il budget. Il pranzo e i commenti dei parenti sono inclusi.'
+const legacyNote =
+  'Un regalo pensato con il cuore, una tavolata lunghissima e la nostra solita voglia di stare insieme. Ci vediamo sotto l’albero!'
+const nicknames = [
+  'Compra tutto il 24',
+  'Sparisce quando si sparecchia',
+  'Ha già la lista pronta',
+  'Chiede lo scontrino regalo',
+  'Qui per il panettone',
+  'Esperto di consegne urgenti',
+  'Giudica la confezione',
+  'Risponde «per me uguale»',
+]
+const legacyNicknames = [
+  'La custode del Natale',
+  'Mastro biscotto',
+  'Scintilla',
+  'Capitan torrone',
+  'Fiocco di neve',
+  'Il re dei pacchetti',
+  'Stella di cannella',
+  'Elfo espresso',
+]
 interface DemoStore {
   events: SantaEvent[]
   members: Member[]
@@ -30,7 +53,7 @@ function initial(): DemoStore {
     budget: 25,
     date: `${year}-12-25T13:00`,
     location: 'A casa dei nonni',
-    note: 'Un regalo pensato con il cuore, una tavolata lunghissima e la nostra solita voglia di stare insieme. Ci vediamo sotto l’albero!',
+    note: defaultNote,
     status: 'preparation',
   }
   const names = ['Sofia', 'Luca', 'Giulia', 'Marco', 'Emma', 'Matteo', 'Alice', 'Andrea']
@@ -38,16 +61,7 @@ function initial(): DemoStore {
     id: `elf-${i}`,
     eventId: event.id,
     name,
-    nickname: [
-      'La custode del Natale',
-      'Mastro biscotto',
-      'Scintilla',
-      'Capitan torrone',
-      'Fiocco di neve',
-      'Il re dei pacchetti',
-      'Stella di cannella',
-      'Elfo espresso',
-    ][i],
+    nickname: nicknames[i],
     avatar: i,
     confirmed: i < 6,
   }))
@@ -84,8 +98,19 @@ function read(): DemoStore {
         parsed.exclusions &&
         parsed.assignments &&
         typeof parsed.viewerId === 'string'
-      )
+      ) {
+        // Update only the old demo defaults; retain edits and all game data.
+        for (const event of parsed.events) {
+          if (event.id === 'demo-christmas' && event.note === legacyNote) event.note = defaultNote
+        }
+        for (let i = 0; i < legacyNicknames.length; i++) {
+          const member = parsed.members.find(
+            (m) => m.id === `elf-${i}` && m.eventId === 'demo-christmas',
+          )
+          if (member?.nickname === legacyNicknames[i]) member.nickname = nicknames[i]
+        }
         return parsed
+      }
     }
   } catch {
     /* start fresh if storage unavailable or corrupted */

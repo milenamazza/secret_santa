@@ -30,12 +30,9 @@ export function Village() {
     <div className="page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">IL NOSTRO PICCOLO POSTO FELICE</p>
-          <h1>
-            Ciao{s.me ? `, ${s.me.name}` : ''}
-            <span className="wave"> ✨</span>
-          </h1>
-          <p>Al villaggio c’è già aria di Natale.</p>
+          <p className="eyebrow">IL GRUPPO DI FAMIGLIA, MA CON UN BUDGET</p>
+          <h1>Ciao{s.me ? `, ${s.me.name}` : ''}</h1>
+          <p>Il Natale arriva. Le idee regalo, con calma.</p>
         </div>
         <span className="season-badge">
           <span /> Natale {event.year}
@@ -43,28 +40,28 @@ export function Village() {
       </div>
       <section className="hero-card">
         <div className="hero-copy">
-          <span className="handwritten">Un piccolo segreto. Una grande famiglia.</span>
+          <span className="handwritten">Natale coi tuoi. Senza comprare per tutti.</span>
           <h2>
-            I regali più belli
+            Parenti stretti.
             <br />
-            iniziano <em>da noi.</em>
+            <em>Budget fisso.</em>
           </h2>
           <p>
-            Il nostro Secret Santa è tornato.
+            Un nome a sorte, un regalo da trovare.
             <br />
-            Stesse facce, nuovi segreti e un po’ di magia.
+            Per il resto c’è il gruppo WhatsApp.
           </p>
           <button className="button primary" onClick={() => navigate(drawn ? 'gift' : 'profile')}>
             {drawn ? 'Scopri il tuo regalo' : 'Prepara la tua wishlist'}
             <ArrowRight size={17} />
           </button>
           <div className="hero-footnote">
-            <Heart size={13} /> Fatto con affetto, tra cugini.
+            <Heart size={13} /> I calzini valgono. Ma non esageriamo.
           </div>
         </div>
         <div className="hero-art">
           <TreeScene />
-          <span className="art-caption">È qui che succede la magia</span>
+          <span className="art-caption">L’albero è pronto. Tu?</span>
         </div>
         <div className="hero-stitch" />
       </section>
@@ -74,7 +71,7 @@ export function Village() {
             <Users size={21} />
           </span>
           <div>
-            <span>Gli elfi a bordo</span>
+            <span>Chi ha detto sì</span>
             <strong>
               {confirmed}
               <small> / {s.members.length} confermati</small>
@@ -91,7 +88,7 @@ export function Village() {
             <Wallet size={21} />
           </span>
           <div>
-            <span>Il nostro budget</span>
+            <span>Budget. Davvero.</span>
             <strong>
               {money(event.budget)}
               <small> a regalo</small>
@@ -113,10 +110,10 @@ export function Village() {
       <div className="home-columns">
         <section className="panel countdown-panel">
           <div className="section-heading">
-            <h2>Il conto alla meraviglia</h2>
+            <h2>Tempo per procrastinare</h2>
             <Sparkles size={18} />
           </div>
-          <p>Al nostro scambio di regali mancano…</p>
+          <p>Poi tocca presentarsi con un regalo.</p>
           <div className="countdown">
             <div>
               <strong>{String(time.days).padStart(2, '0')}</strong>
@@ -140,7 +137,7 @@ export function Village() {
         </section>
         <section className="panel steps-panel">
           <div className="section-heading">
-            <h2>La magia, un passo alla volta</h2>
+            <h2>Tre cose. Si può fare.</h2>
             <span className="small-badge">{drawn ? 'Ci siamo!' : 'Si comincia'}</span>
           </div>
           <div className="step">
@@ -148,10 +145,10 @@ export function Village() {
               {s.me?.confirmed ? <Check size={14} /> : '1'}
             </span>
             <div>
-              <strong>Un posto tra gli elfi</strong>
+              <strong>Conferma che ci sei</strong>
               <span>
                 {s.me?.confirmed
-                  ? 'Ci sei anche tu. Il Natale può iniziare.'
+                  ? 'Segnato. Ora non vale sparire.'
                   : 'Conferma la partecipazione e prepara il profilo.'}
               </span>
             </div>
@@ -168,8 +165,8 @@ export function Village() {
               {s.wishlist.items.length ? <Check size={14} /> : '2'}
             </span>
             <div>
-              <strong>Lascia qualche indizio</strong>
-              <span>Una wishlist aiuta anche gli elfi più indecisi.</span>
+              <strong>Evita il regalo a caso</strong>
+              <span>Scrivi due idee. I cugini non leggono nel pensiero.</span>
             </div>
             <button
               className="icon-button"
@@ -184,13 +181,11 @@ export function Village() {
               {drawn ? <Check size={14} /> : '3'}
             </span>
             <div>
-              <strong>
-                {drawn ? 'Il segreto ti aspetta' : 'Aspetta la piccola grande estrazione'}
-              </strong>
+              <strong>{drawn ? 'È uscito un nome' : 'Lascia fare al sorteggio'}</strong>
               <span>
                 {drawn
-                  ? 'Il tuo destinatario è pronto da scoprire.'
-                  : 'Ognuno un nome. Nessuno spoiler, promesso.'}
+                  ? 'Scopri chi ti tocca. Poi niente spoiler.'
+                  : 'Niente trattative: decide il sorteggio.'}
               </span>
             </div>
             <button
@@ -205,12 +200,12 @@ export function Village() {
       </div>
       <section className="family-strip">
         <div>
-          <span className="eyebrow">LE NOSTRE TRADIZIONI, IN VERSIONE ELFO</span>
-          <h2>Il bello è esserci tutti.</h2>
-          <p>{event.note || 'Un pensiero scelto con cura, da scartare insieme.'}</p>
+          <span className="eyebrow">STESSI CUGINI, NUOVI PACCHETTI</span>
+          <h2>Le recensioni dopo il pranzo.</h2>
+          <p>{event.note || 'Il regalo è segreto. I commenti dei parenti, molto meno.'}</p>
         </div>
         <button className="button secondary" onClick={() => navigate('elves')}>
-          Conosci la squadra
+          Guarda chi partecipa
           <ArrowRight size={16} />
         </button>
         <Gift className="strip-gift" size={80} strokeWidth={0.9} />

@@ -82,7 +82,7 @@ function AuthPanel({ onError }: { onError: (message: string) => void }) {
         <TreePine size={28} />
       </span>
       <p className="eyebrow">BENVENUTO A CASA DEGLI ELFI</p>
-      <h1>Il Natale comincia da qui.</h1>
+      <h1>L’ingresso è qui. I regali dopo.</h1>
       <p>
         Hai ricevuto un invito? Apri il tuo link personale.
         <br />
@@ -142,7 +142,7 @@ function AuthPanel({ onError }: { onError: (message: string) => void }) {
           </>
         )}
       </form>
-      <small>Nessuna password da ricordare. Solo un po’ di magia.</small>
+      <small>Niente password. Una cosa in meno da dimenticare.</small>
     </section>
   )
 }
@@ -312,7 +312,7 @@ export function App() {
       await refresh(result.eventId)
       setInviteToken(null)
       navigate('profile')
-      notify('Benvenuto al villaggio! Il tuo invito è confermato.')
+      notify('Invito accettato. Ora manca la wishlist.')
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Invito non valido.', true)
       setInviteCaptcha('')
@@ -355,7 +355,7 @@ export function App() {
           </span>
           <span>
             casa degli <em>elfi</em>
-            <small>IL NATALE, TRA DI NOI.</small>
+            <small>REGALI TRA PARENTI.</small>
           </span>
         </a>
         <button
@@ -421,15 +421,15 @@ export function App() {
           <div className="sidebar-note">
             <Snowflake size={20} />
             <p>
-              Non è solo un regalo.
+              Siamo parenti.
               <br />
-              <em>È il nostro modo di esserci.</em>
+              <em>Il regalo è il minimo.</em>
             </p>
             <span>✧</span>
           </div>
           <Music />
           <div className="sidebar-signature">
-            Un Natale un po’ più nostro <Heart size={11} />
+            Un regalo a testa. Si può fare. <Heart size={11} />
           </div>
         </div>
       </aside>
@@ -518,11 +518,11 @@ export function App() {
               <span className="stat-icon peach">
                 <Gift size={29} />
               </span>
-              <p className="eyebrow">UN POSTO AL VILLAGGIO TI ASPETTA</p>
-              <h1>Sei tra gli elfi invitati!</h1>
+              <p className="eyebrow">QUALCUNO TI HA MESSO IN LISTA</p>
+              <h1>Sei stato convocato.</h1>
               <p>
-                Accetta il tuo invito personale e prepara il tuo angolo di Natale. Il link funziona
-                una sola volta: dopo l’accesso, torna da questo browser.
+                Ti hanno invitato al Secret Santa. Accetta per partecipare. Il link si usa una volta
+                sola: poi torna da questo browser.
               </p>
               {!session && <Captcha key={inviteCaptchaVersion} onToken={setInviteCaptcha} />}
               <button
@@ -530,7 +530,7 @@ export function App() {
                 disabled={busy || (!session && captchaEnabled && !inviteCaptcha)}
                 onClick={acceptInvite}
               >
-                {busy ? 'Prepariamo il tuo posto…' : 'Accetta invito'}
+                {busy ? 'Ti aggiungiamo alla lista…' : 'Accetta invito'}
                 <ArrowRight size={18} />
               </button>
               <button
@@ -553,7 +553,7 @@ export function App() {
           ) : loading ? (
             <div className="empty-state" role="status">
               <TreePine className="loading-tree" size={45} />
-              <h2>Gli elfi stanno aprendo il villaggio…</h2>
+              <h2>Carichiamo tutto, compresi i parenti…</h2>
             </div>
           ) : loadError ? (
             <div className="empty-state">
@@ -591,7 +591,7 @@ export function App() {
             Casa degli Elfi
           </span>
           <span>
-            Le cose belle si fanno insieme.
+            I commenti sui regali dopo il caffè.
             <Heart size={12} />
           </span>
         </footer>
@@ -656,7 +656,7 @@ export function App() {
         </Modal>
       )}
       {createOpen && (
-        <Modal title="Un nuovo Natale insieme" onClose={() => setCreateOpen(false)}>
+        <Modal title="Un’altra edizione. Coraggiosi." onClose={() => setCreateOpen(false)}>
           <EventForm
             onDone={() => {
               setCreateOpen(false)
@@ -666,23 +666,23 @@ export function App() {
         </Modal>
       )}
       {noticeOpen && (
-        <Modal title="Notizie dal villaggio" onClose={() => setNoticeOpen(false)}>
+        <Modal title="Aggiornamenti, senza 47 vocali" onClose={() => setNoticeOpen(false)}>
           <div className="notice-item">
             <CheckCircle2 size={22} />
             <div>
               <strong>
                 {snapshot.event?.status === 'preparation'
-                  ? 'Stiamo preparando il Natale'
+                  ? 'Si raccolgono le conferme'
                   : snapshot.event
                     ? 'I nomi sono stati estratti'
                     : 'Il villaggio ti aspetta'}
               </strong>
               <p>
                 {snapshot.recipient
-                  ? 'Il tuo segreto è pronto. Puoi aprirlo dalla pagina Il mio regalo.'
+                  ? 'Il nome è pronto. Lo trovi nella pagina Il mio regalo.'
                   : snapshot.me && !snapshot.me.confirmed
                     ? 'Conferma la partecipazione dal profilo per entrare nell’estrazione.'
-                    : 'Completa la wishlist e torna a trovarci: i piccoli indizi fanno grandi regali.'}
+                    : 'Compila la wishlist. «Per me va bene tutto» tende a finire con una tazza.'}
               </p>
             </div>
           </div>

@@ -12,9 +12,9 @@ export function Elves() {
     <div className="page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">LA SQUADRA PIÙ BELLA DEL POLO NORD</p>
+          <p className="eyebrow">IL CAST È SEMPRE QUELLO</p>
           <h1>Gli elfi di famiglia</h1>
-          <p>Facce conosciute. Talenti natalizi tutti da scoprire.</p>
+          <p>Qualcuno ha già comprato il regalo. Qualcuno scoprirà oggi che è Natale.</p>
         </div>
         {s.isOrganizer && (
           <button className="button primary" onClick={() => navigate('admin')}>
@@ -44,10 +44,10 @@ export function Elves() {
             {m.id === s.me?.id && <span className="you-tag">Sei tu!</span>}
             <ElfAvatar variant={m.avatar} size={105} />
             <h2>{m.name}</h2>
-            <p>{m.nickname || 'Un elfo pieno di sorprese'}</p>
+            <p>{m.nickname || 'Soprannome ancora in trattativa'}</p>
             <span className={`status-tag ${m.confirmed ? 'confirmed' : 'pending'}`}>
               {m.confirmed ? <Check size={13} /> : <span className="status-dot" />}
-              {m.confirmed ? 'Pronto per il Natale' : 'In attesa di conferma'}
+              {m.confirmed ? 'Ha confermato' : 'In attesa di conferma'}
             </span>
             {m.id === s.me?.id && (
               <button className="text-button" onClick={() => navigate('profile')}>
@@ -66,7 +66,7 @@ export function Elves() {
         </div>
       )}
       <aside className="gentle-note">
-        Un piccolo patto tra elfi: il destinatario resta un segreto fino al giorno dei regali.
+        Niente spoiler sul gruppo. Sappiamo che è chiedere molto.
       </aside>
     </div>
   )

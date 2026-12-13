@@ -8,7 +8,7 @@ export function WishList({ wishlist }: { wishlist: Wishlist }) {
         <div className="wish-preference">
           <Heart size={17} />
           <div>
-            <strong>Le cose che mi fanno felice</strong>
+            <strong>Cosa mi piace</strong>
             <p>{wishlist.likes}</p>
           </div>
         </div>
@@ -40,9 +40,7 @@ export function WishList({ wishlist }: { wishlist: Wishlist }) {
         </div>
       ))}
       {!wishlist.likes && !wishlist.avoid && !wishlist.items.length && (
-        <p className="muted">
-          La wishlist è ancora vuota. Un pensiero scelto con cura è sempre una bella idea.
-        </p>
+        <p className="muted">Wishlist vuota. Qui qualcuno si fida parecchio del tuo intuito.</p>
       )}
     </div>
   )

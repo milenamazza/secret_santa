@@ -41,7 +41,7 @@ export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () =
         date: new Date(String(payload.date)).toISOString(),
         join: form.has('join'),
       },
-      event ? 'Le impostazioni sono salvate.' : 'Il tuo villaggio è pronto. Benvenuti!',
+      event ? 'Le impostazioni sono salvate.' : 'Evento creato. Ora tocca inseguire le conferme.',
     )
     if (result) onDone?.()
   }
@@ -102,7 +102,7 @@ export function EventForm({ event, onDone }: { event?: SantaEvent; onDone?: () =
           rows={3}
           maxLength={2000}
           defaultValue={event?.note || ''}
-          placeholder="Le nostre tradizioni, le indicazioni per il pranzo…"
+          placeholder="Orario, indirizzo e istruzioni per chi arriva sempre in ritardo."
         />
       </label>
       {!event && (
@@ -154,9 +154,9 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
         <ShieldCheck size={40} />
         <h1>
           {s.event
-            ? 'Il laboratorio dell’organizzatore'
+            ? 'Area organizzatore'
             : canCreate
-              ? 'Accendiamo il villaggio?'
+              ? 'Apriamo le iscrizioni?'
               : 'Il tuo invito ti aspetta'}
         </h1>
         <p>
@@ -182,7 +182,7 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
     const result = await act(
       'add_member',
       { name: memberName.trim() },
-      'Un nuovo elfo si è unito al villaggio.',
+      'Partecipante aggiunto. Avvisarlo resta compito tuo.',
     )
     if (result) setMemberName('')
   }
@@ -210,9 +210,9 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
     <div className="page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">DIETRO LE QUINTE DELLA MAGIA</p>
-          <h1>Il laboratorio</h1>
-          <p>Tutto al suo posto, prima di dare il via ai segreti.</p>
+          <p className="eyebrow">QUALCUNO DOVEVA FARLO</p>
+          <h1>Il reparto organizzazione</h1>
+          <p>Qui si organizza. Sul gruppo si discute.</p>
         </div>
         <button className="button secondary" onClick={() => setDialog('settings')}>
           <Settings2 size={16} />
@@ -330,11 +330,11 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
             <span className="stat-icon peach">
               <Gift size={25} />
             </span>
-            <h2>{preparation ? 'Il momento dei segreti' : 'La magia è fatta.'}</h2>
+            <h2>{preparation ? 'Diamo la colpa al caso' : 'Nomi estratti. Niente ricorsi.'}</h2>
             <p>
               {preparation
-                ? 'Quando gli elfi sono pronti, lascia che il villaggio abbini i nomi. Ogni partecipante scoprirà solo il proprio.'
-                : 'I nomi sono al sicuro. Gli abbinamenti restano fissi e non sono visibili in questo pannello.'}
+                ? 'L’estrazione include solo i confermati e rispetta le esclusioni. Gli abbinamenti restano riservati.'
+                : 'Il sorteggio ha deciso. Gli abbinamenti sono fissi e questo pannello non mostra chi ha pescato chi.'}
             </p>
             <div className="draw-checklist">
               <span>
@@ -373,7 +373,7 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
                 Concludi l’evento
               </button>
             ) : (
-              <span className="small-badge">Un altro Natale da ricordare</span>
+              <span className="small-badge">Anche per quest’anno è andata</span>
             )}
             {preparation && confirmed.length < 3 && (
               <small>Servono almeno 3 partecipanti confermati.</small>
@@ -381,10 +381,10 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
           </section>
           <section className="panel exclusions-panel">
             <div className="section-heading">
-              <h2>Le piccole regole</h2>
+              <h2>Evitiamo i casi diplomatici</h2>
               <ShieldCheck size={19} />
             </div>
-            <p>Chi non deve fare il regalo a chi? Utile per coppie o fratelli.</p>
+            <p>Coppie, fratelli o abbinamenti da evitare. Meglio dirlo prima.</p>
             {preparation && (
               <form onSubmit={addExclusion}>
                 <label>
@@ -462,12 +462,12 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
         </div>
       </div>
       {dialog === 'settings' && (
-        <Modal title="Le impostazioni del villaggio" onClose={() => setDialog(null)}>
+        <Modal title="Impostazioni dell’evento" onClose={() => setDialog(null)}>
           <EventForm key={event.id} event={event} onDone={() => setDialog(null)} />
         </Modal>
       )}
       {dialog === 'draw' && (
-        <Modal title="Diamo inizio alla magia?" onClose={() => setDialog(null)}>
+        <Modal title="Ultima chiamata, poi si estrae." onClose={() => setDialog(null)}>
           <p>
             Parteciperanno <strong>{confirmed.length} elfi confermati</strong>.
             {s.members.length > confirmed.length &&
@@ -493,17 +493,17 @@ export function Admin({ canCreate, onCreate }: { canCreate: boolean; onCreate: (
               className="button primary"
               disabled={busy}
               onClick={async () => {
-                if (await act('draw', {}, 'Nomi estratti. Il Natale può cominciare!'))
+                if (await act('draw', {}, 'Nomi estratti. Ora tocca fare acquisti.'))
                   setDialog(null)
               }}
             >
-              {busy ? 'Gli elfi stanno lavorando…' : 'Sì, estrai i nomi'}
+              {busy ? 'Il caso sta facendo il suo lavoro…' : 'Sì, estrai i nomi'}
             </button>
           </div>
         </Modal>
       )}
       {dialog === 'close' && (
-        <Modal title="Un Natale da ricordare" onClose={() => setDialog(null)}>
+        <Modal title="Archiviare anche questo Natale?" onClose={() => setDialog(null)}>
           <p>
             Vuoi segnare l’evento come concluso? I partecipanti potranno ancora consultare il
             proprio destinatario. Gli abbinamenti resteranno riservati.

@@ -16,7 +16,7 @@ export function Profile() {
     return (
       <div className="empty-state">
         <Heart size={38} />
-        <h1>Un posto anche per te?</h1>
+        <h1>Ti manca un posto in lista.</h1>
         <p>
           Per avere un profilo devi essere tra i partecipanti dell’evento. Se organizzi, aggiungiti
           dal pannello Organizzazione con la tua identità.
@@ -28,7 +28,7 @@ export function Profile() {
     await act(
       'update_profile',
       { name: name.trim(), nickname: nickname.trim(), avatar },
-      'Il tuo profilo è pronto per il Natale.',
+      'Profilo salvato. Ora sembri una persona organizzata.',
     )
   }
   async function saveWishlist(e: FormEvent) {
@@ -47,7 +47,7 @@ export function Profile() {
           items: nonempty.map((i) => ({ ...i, title: i.title.trim(), url: i.url.trim() })),
         },
       },
-      'Wishlist salvata. Gli indizi sono al sicuro!',
+      'Wishlist salvata. L’alibi «non sapevo cosa prendere» non regge più.',
     )
   }
   function changeItem(id: string, field: 'title' | 'url', value: string) {
@@ -57,19 +57,19 @@ export function Profile() {
     <div className="page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">LA TUA IDENTITÀ NATALIZIA</p>
-          <h1>Il mio angolo di Natale</h1>
-          <p>Un po’ di te, qualche desiderio e il gioco è fatto.</p>
+          <p className="eyebrow">L’UFFICIO ACQUISTI VUOLE SAPERE</p>
+          <h1>Il mio profilo</h1>
+          <p>Qualche indizio, prima che qualcuno improvvisi.</p>
         </div>
       </div>
       <div className="profile-columns">
         <div>
           <section className="panel participation-panel">
             <CheckCircle2 size={26} />
-            <h2>{s.me.confirmed ? 'Sei della squadra!' : 'Ci sarai anche tu?'}</h2>
+            <h2>{s.me.confirmed ? 'Confermato. Ci contiamo.' : 'Ti mettiamo in lista?'}</h2>
             <p>
               {s.me.confirmed
-                ? 'Il tuo posto al villaggio è confermato.'
+                ? 'Hai detto sì. La wishlist non si compila da sola.'
                 : 'Conferma per essere incluso nell’estrazione.'}
             </p>
             {s.event?.status === 'preparation' ? (
@@ -82,7 +82,7 @@ export function Profile() {
                     { confirmed: !s.me!.confirmed },
                     s.me!.confirmed
                       ? 'Partecipazione ritirata.'
-                      : 'Evviva! Sei tra gli elfi confermati.',
+                      : 'Confermato. Sei ufficialmente nel giro.',
                   )
                 }
               >
@@ -97,7 +97,7 @@ export function Profile() {
             <div className="profile-avatar">
               <ElfAvatar variant={avatar} size={108} />
             </div>
-            <h2>Che elfo sei?</h2>
+            <h2>Scegli una faccia credibile.</h2>
             <div className="avatar-options" aria-label="Scegli il tuo avatar">
               {Array.from({ length: 8 }, (_, i) => (
                 <button
@@ -123,12 +123,12 @@ export function Profile() {
               />
             </label>
             <label>
-              Il tuo nome da elfo<span className="optional">facoltativo</span>
+              Soprannome<span className="optional">facoltativo</span>
               <input
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 maxLength={80}
-                placeholder="Es. Mastro biscotto"
+                placeholder="Es. Compro tutto il 24"
               />
             </label>
             <button className="button secondary full" disabled={busy}>
@@ -142,9 +142,9 @@ export function Profile() {
             <h2>La mia wishlist</h2>
             <Heart size={20} />
           </div>
-          <p>Non è una lista della spesa. Sono piccoli indizi per chi ti farà sorridere.</p>
+          <p>Scrivi cosa ti piace. «Fate voi» è una scelta rischiosa.</p>
           <label>
-            Le cose che mi fanno felice
+            Cosa mi piace
             <textarea
               value={likes}
               onChange={(e) => setLikes(e.target.value)}
@@ -164,7 +164,7 @@ export function Profile() {
             />
           </label>
           <div className="section-heading ideas-heading">
-            <h3>Qualche idea regalo</h3>
+            <h3>Per chi vuole andare sul sicuro</h3>
             <span>{items.length}/10</span>
           </div>
           {items.map((item, i) => (
@@ -212,7 +212,7 @@ export function Profile() {
             </button>
           )}
           <div className="wishlist-save">
-            <p>La vedrete soltanto tu e il tuo Secret Santa.</p>
+            <p>La leggono solo tu e chi ti fa il regalo.</p>
             <button className="button primary" disabled={busy}>
               <Save size={16} />
               Salva wishlist

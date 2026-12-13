@@ -70,6 +70,8 @@ La riservatezza è garantita rispetto agli altri utenti dell'app. Il proprietari
 
 ## Documenti
 
+- [Salvare e mettere online: percorso semplice](docs/ONLINE_E_SALVATAGGIO.md)
+- [Testi ironici da rivedere, con confronto prima/dopo](docs/TESTI_DA_RIVEDERE.md)
 - [Piano e avanzamento](PIANO.md)
 - [Configurazione e pubblicazione](docs/CONFIGURAZIONE.md)
 - [Consegna e verifiche](docs/CONSEGNA.md)

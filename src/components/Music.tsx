@@ -179,13 +179,13 @@ export function Music() {
         <Music2 size={17} />
       </div>
       <div className="music-copy">
-        <strong>Un po’ di Natale</strong>
+        <strong>Natale in sottofondo</strong>
         <span>
           {playing
-            ? 'Jingle Bells · piano piano'
+            ? 'Jingle Bells · volume civile'
             : enabled
               ? 'La musica parte al primo tocco'
-              : 'La quiete del villaggio'}
+              : 'Silenzio. Scelta rispettabile.'}
         </span>
       </div>
       <button

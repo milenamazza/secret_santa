@@ -2,6 +2,8 @@
 
 Data: 13 dicembre 2026. Sviluppo svolto autonomamente su autorizzazione dell'utente.
 
+Revisione successiva: applicata una prima proposta di testi ironici, con confronto numerato in [TESTI_DA_RIVEDERE.md](TESTI_DA_RIVEDERE.md). Verificata anche la personalizzazione di luogo e messaggio con persistenza dopo il ricaricamento. Codice salvato in Git prima e dopo la revisione; guida semplice a pubblicazione e copie del progetto in [ONLINE_E_SALVATAGGIO.md](ONLINE_E_SALVATAGGIO.md).
+
 ## Cosa puoi guardare
 
 L'anteprima locale è disponibile avviando `npm.cmd run dev` dalla cartella del progetto e aprendo **http://127.0.0.1:5173/**.

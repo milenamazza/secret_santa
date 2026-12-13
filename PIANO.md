@@ -253,6 +253,8 @@ Nomi, budget, date e luogo usati nella demo sono fittizi e configurabili. Non so
 
 ## 12. Avanzamento
 
+Revisione del 13 dicembre 2026: su richiesta dell'utente, sostituiti i testi promozionali con una prima proposta più ironica, documentata in `docs/TESTI_DA_RIVEDERE.md`. Luogo e messaggio dell'evento sono già modificabili dalle impostazioni. Aggiunta una guida semplice a salvataggio e pubblicazione; conservata la versione precedente in Git.
+
 - [x] Lettura del contesto e controllo della cartella esistente, risultata vuota.
 - [x] Stesura del piano.
 - [x] Approvazione della proposta e autorizzazione a procedere autonomamente.
