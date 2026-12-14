@@ -4,13 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#faf7f2" />
-    <meta name="description" content="Un piccolo villaggio, una grande famiglia. Il nostro Secret Santa tra cugini." />
+    <meta
+      name="description"
+      content="Un piccolo villaggio, una grande famiglia. Il nostro Secret Santa tra cugini."
+    />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <title>Casa degli Elfi · Il nostro Secret Santa</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="padding: 48px 24px; text-align: center; font-family: system-ui, sans-serif">
+        <p id="startup-message" role="status">Caricamento di Casa degli Elfi…</p>
+        <button id="startup-reload" type="button" hidden>Aggiorna pagina</button>
+        <noscript>Abilita JavaScript nel browser per aprire il sito.</noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

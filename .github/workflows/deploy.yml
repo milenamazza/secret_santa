@@ -48,6 +48,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Verifica la pagina iniziale prima del caricamento
+        run: node scripts/verify-build.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -59,6 +61,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
       - name: Pubblica
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verifica il sito accessibile ai visitatori
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-publication.mjs

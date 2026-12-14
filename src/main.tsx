@@ -29,3 +29,4 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </React.StrictMode>,
 )
+window.dispatchEvent(new Event('elfi:ready'))

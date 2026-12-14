@@ -10,15 +10,71 @@ async function get(url) {
   })
 }
 const checks = [
+  ...(process.argv.includes('--cache-probe')
+    ? [
+        async () => {
+          for (const [name, url] of [
+            ['normal', site],
+            ['fresh', site + '?_elfi_reload=' + Date.now()],
+            ['index', site + 'index.html'],
+          ]) {
+            const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
+            const body = await response.text()
+            console.log(
+              JSON.stringify({
+                check: 'cache_probe',
+                name,
+                status: response.status,
+                bytes: body.length,
+                headers: Object.fromEntries(
+                  [
+                    'cache-control',
+                    'content-type',
+                    'content-length',
+                    'content-encoding',
+                    'age',
+                    'etag',
+                    'last-modified',
+                  ].map((key) => [key, response.headers.get(key)]),
+                ),
+                prefix: body.slice(0, 100),
+              }),
+            )
+          }
+        },
+      ]
+    : []),
   async () => {
     const response = await get(site + '?check=' + Date.now())
     const html = await response.text()
     const src = html.match(/<script[^>]+src=["']([^"']+)["']/)?.[1]
-    console.log(JSON.stringify({ check: 'site', status: response.status, asset: src ?? null }))
+    console.log(
+      JSON.stringify({
+        check: 'site',
+        status: response.status,
+        asset: src ?? null,
+        cacheControl: response.headers.get('cache-control'),
+        age: response.headers.get('age'),
+        startupRecovery: html.includes('elfi:ready'),
+      }),
+    )
+    if (!src)
+      console.log(
+        JSON.stringify({
+          check: 'unexpected_html',
+          length: html.length,
+          title: html.match(/<title>(.*?)<\/title>/s)?.[1],
+          excerpt: html.slice(0, 1800),
+        }),
+      )
     if (response.ok && src) {
       const asset = await get(new URL(src, site))
       const js = await asset.text()
-      updated = asset.ok && js.includes('Ho un codice') && js.includes('Elimina Secret Santa')
+      updated =
+        asset.ok &&
+        js.includes('Ho un codice') &&
+        js.includes('Elimina Secret Santa') &&
+        (!process.argv.includes('--expect-startup') || html.includes('elfi:ready'))
       console.log(
         JSON.stringify({
           check: 'published_features',
@@ -131,3 +187,4 @@ for (let round = 0; round < (process.argv.includes('--watch') ? 15 : 1); round++
   if (updated || failed || !process.argv.includes('--watch')) break
   await new Promise((resolve) => setTimeout(resolve, 20000))
 }
+if (!updated) process.exitCode = 1

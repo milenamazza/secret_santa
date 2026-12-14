@@ -1,5 +1,7 @@
 # Collegamento del progetto
 
+Aggiornamento del 14 dicembre: segnalata schermata bianca. Le richieste dirette hanno trovato HTML pubblico di 0 byte (HTTP 200, cache 600 secondi), nonostante il sorgente e la build locale fossero validi. Sono stati aggiunti recupero dell'avvio e verifiche dell'HTML prima e dopo la pubblicazione. Dettagli in CACHE_E_AVVIO.md. La conferma della nuova pubblicazione va verificata sul sito pubblico dopo il push.
+
 Progetto Supabase: xwszbumyiiqvscdlyfbb.
 
 - Codice caricato dall'utente su GitHub: milenamazza/secret_santa.

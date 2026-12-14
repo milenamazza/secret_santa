@@ -50,6 +50,8 @@ Il progetto è predisposto per GitHub Pages. I workflow non pubblicano il databa
 
 ## Verifiche
 
+L'avvio recupera automaticamente una volta gli asset iniziali mancanti dopo un aggiornamento. La pubblicazione controlla anche che il sito pubblico serva HTML completo e la versione prevista. Dettagli e limiti in [CACHE_E_AVVIO.md](docs/CACHE_E_AVVIO.md).
+
 ```powershell
 npm.cmd run typecheck
 npm.cmd test
